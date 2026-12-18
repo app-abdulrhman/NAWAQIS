@@ -1,2532 +1,1855 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>نواقص | منصة تنظيم وإكمال متطلبات المنزل</title>
-
-    <!-- وسوم التطبيق (PWA & Mobile) -->
-    <meta name="theme-color" content="#2C6352">
-    <meta name="apple-mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-status-bar-style" content="default">
-    <meta name="apple-mobile-web-app-title" content="نواقص">
-    <meta name="description" content="منصة تنظيم وإكمال متطلبات المنزل ومتابعة التكاليف والميزانية">
-
-    <!-- Favicon SVG مدمج بصيغة Data URI -->
-    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23F5F1E9'/%3E%3Cpath d='M10 28L31 11L52 28' stroke='%232C6352' stroke-width='5' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3Cpath d='M16 25V49C16 51.2 17.8 53 20 53H34' stroke='%232C6352' stroke-width='5' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3Cpath d='M46 25V36' stroke='%232C6352' stroke-width='5' stroke-linecap='round' fill='none'/%3E%3Cpath d='M23 36.5L29 42.5L40 29.5' stroke='%23D97822' stroke-width='5' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3Ccircle cx='47' cy='48' r='10.5' fill='%23D97822' stroke='%23FFFFFF' stroke-width='2.5'/%3E%3Cpath d='M47 43.2V52.8M42.2 48H51.8' stroke='%23FFFFFF' stroke-width='2.8' stroke-linecap='round'/%3E%3C/svg%3E">
-
-    <!-- Web App Manifest مدمج بصيغة Data URI -->
-    <link rel="manifest" href="data:application/manifest+json,%7B%22name%22%3A%22%D9%86%D9%88%D8%A7%D9%82%D8%B5%20%7C%20%D9%85%D9%86%D8%B5%D8%A9%20%D8%AA%D9%86%D8%B8%D9%8A%D9%85%20%D9%85%D8%AA%D8%B7%D9%84%D8%A8%D8%A7%D8%AA%20%D8%A7%D9%84%D9%85%D9%86%D8%B2%D9%84%22%2C%22short_name%22%3A%22%D9%86%D9%88%D8%A7%D9%82%D8%B5%22%2C%22start_url%22%3A%22.%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%23F5F1E9%22%2C%22theme_color%22%3A%22%232C6352%22%2C%22dir%22%3A%22rtl%22%2C%22lang%22%3A%22ar%22%7D">
-
-    <!-- الخطوط العربية: Cairo للعناوين والأرقام، Tajawal للنصوص والقوائم -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800;900&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
-
-    <style>
-        /* ============ متغيرات الهوية البصرية لموقع «نواقص» ============ */
-        :root {
-            --bg: #F5F1E9;
-            --surface: #FFFFFF;
-            --surface-soft: #FCFBF8;
-            --border: #E8E1D5;
-            --border-strong: #D3C6B2;
-            --text: #1B2922;
-            --muted: #627068;
-
-            --primary: #2C6352;       /* أخضر منزلي دافئ */
-            --primary-dark: #214C3F;
-            --primary-soft: #EAF2EE;
-
-            --accent: #D97822;        /* برتقالي دافئ */
-            --accent-dark: #BC6519;
-            --accent-soft: #FDF3E8;
-            --accent-border: #F2CFA8;
-
-            --wood: #9A633C;          /* بني خشبي */
-            --wood-soft: #F7F1EB;
-
-            --success: #658A6E;       /* أخضر طبيعي */
-            --success-soft: #EEF4EF;
-            --success-border: #C4D6C8;
-
-            --danger: #B9382C;
-            --danger-soft: #FCECEB;
-            --danger-border: #F0C2BE;
-
-            --radius: 18px;
-            --radius-md: 14px;
-            --radius-sm: 10px;
-            --shadow-sm: 0 2px 10px rgba(27, 41, 34, 0.045);
-            --shadow-md: 0 12px 26px rgba(44, 99, 82, 0.14);
-            --shadow-lg: 0 24px 48px rgba(27, 41, 34, 0.22);
-        }
-
-        /* ============ إعدادات عامة ============ */
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-        }
-
-        html, body {
-            font-family: 'Tajawal', system-ui, -apple-system, 'Segoe UI', sans-serif;
-            background-color: var(--bg);
-            background-image: radial-gradient(ellipse 80% 280px at 50% -40px, rgba(44, 99, 82, 0.08), transparent 75%);
-            background-repeat: no-repeat;
-            color: var(--text);
-            line-height: 1.5;
-            min-height: 100vh;
-            -webkit-font-smoothing: antialiased;
-        }
-
-        h1, h2, h3, .font-cairo {
-            font-family: 'Cairo', 'Tajawal', sans-serif;
-        }
-
-        button, input, select {
-            font-family: inherit;
-            font-size: inherit;
-            color: inherit;
-        }
-
-        button {
-            cursor: pointer;
-            border: none;
-            background: transparent;
-        }
-
-        button:focus-visible, input:focus-visible, select:focus-visible {
-            outline: 2px solid var(--accent);
-            outline-offset: 2px;
-        }
-
-        .hidden {
-            display: none !important;
-        }
-
-        /* ============ شريط تنبيه وضع التعديل العلوي ============ */
-        .edit-banner {
-            background: var(--accent);
-            color: #FFFFFF;
-            font-family: 'Cairo', 'Tajawal', sans-serif;
-            font-size: 13px;
-            font-weight: 700;
-            text-align: center;
-            padding: 7px 14px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 8px;
-            box-shadow: 0 2px 8px rgba(217, 120, 34, 0.25);
-        }
-
-        /* ============ الحاوية الوسطية (Bento) ============ */
-        .app {
-            max-width: 820px;
-            margin: 0 auto;
-            padding: 18px 14px 54px;
-            display: flex;
-            flex-direction: column;
-            gap: 14px;
-        }
-
-        /* ============ الشريط العلوي العائم (Glass Effect) ============ */
-        .topbar {
-            position: sticky;
-            top: 12px;
-            z-index: 50;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 12px;
-            flex-wrap: wrap;
-            padding: 11px 16px;
-            background: rgba(255, 255, 255, 0.88);
-            backdrop-filter: blur(12px);
-            -webkit-backdrop-filter: blur(12px);
-            border: 1px solid var(--border);
-            border-radius: var(--radius);
-            box-shadow: var(--shadow-sm);
-        }
-
-        .brand {
-            display: flex;
-            align-items: center;
-            gap: 11px;
-        }
-
-        .brand-logo {
-            width: 46px;
-            height: 46px;
-            border-radius: 13px;
-            background: var(--surface);
-            border: 1px solid var(--border);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            box-shadow: 0 4px 10px rgba(44, 99, 82, 0.08);
-            flex-shrink: 0;
-        }
-
-        .brand-title {
-            font-size: 23px;
-            font-weight: 900;
-            color: var(--primary);
-            line-height: 1.1;
-        }
-
-        .brand-sub {
-            font-size: 12px;
-            color: var(--muted);
-            font-weight: 500;
-            margin-top: 2px;
-        }
-
-        .topbar-actions {
-            display: flex;
-            align-items: center;
-            gap: 7px;
-            flex-wrap: wrap;
-        }
-
-        /* مؤشر حالة المزامنة */
-        .sync-pill {
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
-            padding: 5px 10px;
-            border-radius: 999px;
-            font-size: 11.5px;
-            font-weight: 700;
-            background: var(--wood-soft);
-            border: 1px solid var(--border);
-            color: var(--wood);
-        }
-
-        .sync-dot {
-            width: 7px;
-            height: 7px;
-            border-radius: 50%;
-            background: var(--wood);
-        }
-
-        .sync-pill.online {
-            background: var(--success-soft);
-            border-color: var(--success-border);
-            color: var(--primary);
-        }
-
-        .sync-pill.online .sync-dot {
-            background: var(--success);
-        }
-
-        .sync-pill.syncing .sync-dot {
-            background: var(--accent);
-            animation: pulse 0.9s infinite ease-in-out;
-        }
-
-        .sync-pill.error {
-            background: var(--danger-soft);
-            border-color: var(--danger-border);
-            color: var(--danger);
-        }
-
-        .sync-pill.error .sync-dot {
-            background: var(--danger);
-        }
-
-        @keyframes pulse {
-            0%, 100% { opacity: 1; transform: scale(1); }
-            50% { opacity: 0.45; transform: scale(0.8); }
-        }
-
-        .mode-pill {
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
-            padding: 5px 11px;
-            border-radius: 999px;
-            font-size: 12px;
-            font-weight: 700;
-            background: var(--bg);
-            border: 1px solid var(--border);
-            color: var(--muted);
-        }
-
-        .mode-dot {
-            width: 7px;
-            height: 7px;
-            border-radius: 50%;
-            background: var(--wood);
-        }
-
-        .mode-pill.unlocked {
-            background: var(--accent-soft);
-            border-color: var(--accent-border);
-            color: var(--accent-dark);
-        }
-
-        .mode-pill.unlocked .mode-dot {
-            background: var(--accent);
-        }
-
-        /* ============ الأزرار ============ */
-        .btn {
-            font-family: 'Cairo', 'Tajawal', sans-serif;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            gap: 6px;
-            padding: 7px 13px;
-            border-radius: var(--radius-sm);
-            font-size: 13px;
-            font-weight: 700;
-            border: 1px solid var(--border);
-            background: var(--surface);
-            color: var(--text);
-            transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
-        }
-
-        .btn:hover {
-            border-color: var(--wood);
-            background: var(--surface-soft);
-        }
-
-        .btn:active {
-            transform: scale(0.98);
-        }
-
-        .btn-primary {
-            background: var(--primary);
-            border-color: var(--primary);
-            color: #FFFFFF;
-            box-shadow: 0 4px 12px rgba(44, 99, 82, 0.2);
-        }
-
-        .btn-primary:hover {
-            background: var(--primary-dark);
-            border-color: var(--primary-dark);
-        }
-
-        .btn-accent {
-            background: var(--accent);
-            border-color: var(--accent);
-            color: #FFFFFF;
-            box-shadow: 0 4px 12px rgba(217, 120, 34, 0.25);
-        }
-
-        .btn-accent:hover {
-            background: var(--accent-dark);
-            border-color: var(--accent-dark);
-        }
-
-        .btn-danger {
-            background: var(--danger-soft);
-            border-color: var(--danger-border);
-            color: var(--danger);
-        }
-
-        .btn-danger:hover {
-            background: #F9D8D5;
-        }
-
-        .btn-sm {
-            padding: 6px 11px;
-            font-size: 12px;
-            border-radius: 9px;
-        }
-
-        .btn-icon {
-            width: 32px;
-            height: 32px;
-            border-radius: 9px;
-            color: var(--muted);
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 15px;
-            transition: background-color 0.15s ease, color 0.15s ease;
-        }
-
-        .btn-icon:hover {
-            background: var(--wood-soft);
-            color: var(--text);
-        }
-
-        .btn-icon.danger:hover {
-            background: var(--danger-soft);
-            color: var(--danger);
-        }
-
-        .btn-refresh {
-            width: 32px;
-            height: 32px;
-            border-radius: 9px;
-            border: 1px solid var(--border);
-            background: var(--surface);
-            color: var(--primary);
-            font-size: 15px;
-            font-weight: 800;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            transition: background-color 0.15s ease, border-color 0.15s ease;
-        }
-
-        .btn-refresh:hover {
-            background: var(--primary-soft);
-            border-color: var(--primary);
-        }
-
-        /* ============ شبكة بطاقات الملخص (Bento Grid) ============ */
-        .bento-grid {
-            display: grid;
-            grid-template-columns: 1.6fr 1fr;
-            gap: 12px;
-        }
-
-        .bento-hero {
-            background: linear-gradient(135deg, var(--primary) 0%, #377863 100%);
-            color: #FFFFFF;
-            border-radius: var(--radius);
-            padding: 20px 22px;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 16px;
-            box-shadow: var(--shadow-md);
-            position: relative;
-            overflow: hidden;
-        }
-
-        .bento-hero::after {
-            content: '';
-            position: absolute;
-            width: 170px;
-            height: 170px;
-            border-radius: 50%;
-            background: rgba(255, 255, 255, 0.06);
-            left: -50px;
-            bottom: -70px;
-            pointer-events: none;
-        }
-
-        .hero-info {
-            display: flex;
-            flex-direction: column;
-            gap: 4px;
-            z-index: 1;
-        }
-
-        .hero-label {
-            font-size: 13px;
-            color: rgba(255, 255, 255, 0.86);
-            font-weight: 500;
-        }
-
-        .hero-amount {
-            font-family: 'Cairo', 'Tajawal', sans-serif;
-            font-size: 30px;
-            font-weight: 800;
-            line-height: 1.15;
-        }
-
-        .hero-chips {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            flex-wrap: wrap;
-            margin-top: 6px;
-        }
-
-        .hero-chip {
-            padding: 3px 10px;
-            border-radius: 999px;
-            background: rgba(255, 255, 255, 0.15);
-            font-size: 12px;
-            font-weight: 700;
-        }
-
-        /* حلقة التقدم الدائرية SVG */
-        .ring-wrap {
-            position: relative;
-            width: 102px;
-            height: 102px;
-            flex-shrink: 0;
-            z-index: 1;
-        }
-
-        .ring-svg {
-            width: 102px;
-            height: 102px;
-            transform: rotate(-90deg);
-        }
-
-        .ring-track {
-            fill: none;
-            stroke: rgba(255, 255, 255, 0.22);
-            stroke-width: 9;
-        }
-
-        .ring-progress {
-            fill: none;
-            stroke: var(--accent);
-            stroke-width: 9;
-            stroke-linecap: round;
-            transition: stroke-dashoffset 0.35s ease;
-        }
-
-        .ring-center {
-            position: absolute;
-            inset: 0;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-        }
-
-        .ring-pct {
-            font-family: 'Cairo', 'Tajawal', sans-serif;
-            font-size: 20px;
-            font-weight: 800;
-            line-height: 1;
-        }
-
-        .ring-sub {
-            font-size: 11px;
-            color: rgba(255, 255, 255, 0.86);
-            margin-top: 2px;
-        }
-
-        .bento-side {
-            display: grid;
-            grid-template-rows: 1fr 1fr;
-            gap: 10px;
-        }
-
-        .stat-card {
-            background: var(--surface);
-            border: 1px solid var(--border);
-            border-radius: var(--radius);
-            padding: 13px 16px;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            box-shadow: var(--shadow-sm);
-        }
-
-        .stat-card.done { border-right: 4px solid var(--success); }
-        .stat-card.pending { border-right: 4px solid var(--accent); }
-
-        .stat-label {
-            font-size: 12px;
-            font-weight: 700;
-            color: var(--muted);
-        }
-
-        .stat-value {
-            font-family: 'Cairo', 'Tajawal', sans-serif;
-            font-size: 23px;
-            font-weight: 800;
-            line-height: 1.1;
-            display: block;
-        }
-
-        .stat-card.done .stat-value { color: var(--primary); }
-        .stat-card.pending .stat-value { color: var(--accent); }
-
-        .stat-sub {
-            font-size: 11.5px;
-            color: var(--wood);
-            font-weight: 500;
-        }
-
-        .stat-icon {
-            width: 38px;
-            height: 38px;
-            border-radius: 12px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 17px;
-            font-weight: 800;
-        }
-
-        .stat-card.done .stat-icon {
-            background: var(--success-soft);
-            color: var(--success);
-        }
-
-        .stat-card.pending .stat-icon {
-            background: var(--accent-soft);
-            color: var(--accent);
-        }
-
-        /* ============ تبويبات الغرف ============ */
-        .tabs-row {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            overflow-x: auto;
-            padding: 2px 2px 6px;
-            scrollbar-width: none;
-        }
-
-        .tabs-row::-webkit-scrollbar {
-            display: none;
-        }
-
-        .room-tab {
-            position: relative;
-            flex-shrink: 0;
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
-            padding: 8px 13px 11px;
-            border-radius: 999px;
-            background: var(--surface);
-            border: 1px solid var(--border);
-            color: var(--muted);
-            font-size: 13px;
-            font-weight: 700;
-            box-shadow: var(--shadow-sm);
-            overflow: hidden;
-            transition: border-color 0.15s ease, color 0.15s ease, background-color 0.15s ease;
-        }
-
-        .room-tab:hover {
-            border-color: var(--wood);
-            color: var(--text);
-        }
-
-        .room-tab.active {
-            background: var(--primary);
-            border-color: var(--primary);
-            color: #FFFFFF;
-            box-shadow: 0 5px 14px rgba(44, 99, 82, 0.22);
-        }
-
-        .tab-count {
-            font-family: 'Cairo', 'Tajawal', sans-serif;
-            font-size: 11px;
-            font-weight: 700;
-            padding: 1px 7px;
-            border-radius: 999px;
-            background: var(--bg);
-            color: var(--wood);
-        }
-
-        .room-tab.active .tab-count {
-            background: rgba(255, 255, 255, 0.2);
-            color: #FFFFFF;
-        }
-
-        .tab-progress {
-            position: absolute;
-            right: 12px;
-            left: 12px;
-            bottom: 4px;
-            height: 3px;
-            background: var(--border);
-            border-radius: 999px;
-            overflow: hidden;
-        }
-
-        .room-tab.active .tab-progress {
-            background: rgba(255, 255, 255, 0.26);
-        }
-
-        .tab-progress-fill {
-            height: 100%;
-            width: 0%;
-            background: var(--success);
-            border-radius: 999px;
-            transition: width 0.25s ease;
-        }
-
-        .room-tab.active .tab-progress-fill {
-            background: var(--accent);
-        }
-
-        .add-room-btn {
-            flex-shrink: 0;
-            display: inline-flex;
-            align-items: center;
-            gap: 5px;
-            padding: 8px 13px;
-            border-radius: 999px;
-            border: 1.5px dashed var(--accent);
-            background: var(--accent-soft);
-            color: var(--accent-dark);
-            font-family: 'Cairo', 'Tajawal', sans-serif;
-            font-size: 12.5px;
-            font-weight: 700;
-        }
-
-        .add-room-btn:hover {
-            background: #FBE6CE;
-        }
-
-        /* شريط إدارة الغرفة المحددة */
-        .room-manage {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 10px;
-            flex-wrap: wrap;
-            padding: 8px 14px;
-            background: var(--wood-soft);
-            border: 1px dashed var(--wood);
-            border-radius: var(--radius-md);
-            font-size: 13px;
-            color: var(--wood);
-            font-weight: 700;
-        }
-
-        .room-manage-actions {
-            display: flex;
-            align-items: center;
-            gap: 6px;
-        }
-
-        /* ============ نموذج الإضافة السريعة ============ */
-        .quick-add {
-            background: var(--surface);
-            border: 1.5px solid var(--accent-border);
-            border-radius: var(--radius);
-            padding: 13px;
-            display: flex;
-            flex-direction: column;
-            gap: 8px;
-            box-shadow: var(--shadow-sm);
-        }
-
-        .quick-row {
-            display: flex;
-            gap: 8px;
-            flex-wrap: wrap;
-        }
-
-        .input, .select {
-            padding: 9px 12px;
-            border-radius: var(--radius-sm);
-            border: 1px solid var(--border);
-            background: var(--surface-soft);
-            color: var(--text);
-            font-size: 13px;
-            outline: none;
-            transition: border-color 0.15s ease, background-color 0.15s ease;
-        }
-
-        .input:focus, .select:focus {
-            background: #FFFFFF;
-            border-color: var(--accent);
-        }
-
-        .flex-1 { flex: 1 1 190px; }
-        .w-price { width: 118px; }
-        .w-select { min-width: 120px; }
-
-        /* ============ قائمة الأغراض (المتبقي / المكتمل) ============ */
-        .items-section {
-            display: flex;
-            flex-direction: column;
-            gap: 12px;
-        }
-
-        .group-box {
-            background: var(--surface);
-            border: 1px solid var(--border);
-            border-radius: var(--radius);
-            box-shadow: var(--shadow-sm);
-            overflow: hidden;
-        }
-
-        .group-box.completed-box {
-            background: var(--surface-soft);
-            opacity: 0.92;
-        }
-
-        .group-header {
-            width: 100%;
-            padding: 10px 15px;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            font-family: 'Cairo', 'Tajawal', sans-serif;
-            font-size: 13px;
-            font-weight: 800;
-            border-bottom: 1px solid var(--border);
-        }
-
-        .group-header.pending-head {
-            background: var(--accent-soft);
-            color: var(--accent-dark);
-        }
-
-        .group-header.completed-head {
-            background: var(--success-soft);
-            color: var(--primary);
-            cursor: pointer;
-        }
-
-        .group-header.completed-head:hover {
-            background: #DFEDE2;
-        }
-
-        .group-title {
-            display: inline-flex;
-            align-items: center;
-            gap: 8px;
-        }
-
-        .group-count {
-            font-size: 11px;
-            font-weight: 800;
-            padding: 1px 8px;
-            border-radius: 999px;
-            background: rgba(255, 255, 255, 0.85);
-        }
-
-        .chevron {
-            font-size: 11px;
-            transition: transform 0.2s ease;
-        }
-
-        .chevron.collapsed {
-            transform: rotate(90deg);
-        }
-
-        .item-row {
-            display: flex;
-            align-items: flex-start;
-            justify-content: space-between;
-            gap: 12px;
-            padding: 12px 15px;
-            border-bottom: 1px solid #EFEAE0;
-        }
-
-        .item-row:last-child {
-            border-bottom: none;
-        }
-
-        .item-main {
-            display: flex;
-            align-items: flex-start;
-            gap: 10px;
-            min-width: 0;
-            flex: 1;
-        }
-
-        .check-btn {
-            width: 23px;
-            height: 23px;
-            margin-top: 2px;
-            border-radius: 7px;
-            border: 2px solid var(--border-strong);
-            background: #FFFFFF;
-            color: #FFFFFF;
-            font-size: 13px;
-            font-weight: 800;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            flex-shrink: 0;
-        }
-
-        .check-btn.checked {
-            background: var(--success);
-            border-color: var(--success);
-        }
-
-        .check-btn.readonly {
-            cursor: default;
-            opacity: 0.85;
-        }
-
-        .check-btn:not(.readonly):hover {
-            border-color: var(--accent);
-        }
-
-        .item-content {
-            display: flex;
-            flex-direction: column;
-            gap: 3px;
-            min-width: 0;
-        }
-
-        .item-title-row {
-            display: flex;
-            align-items: center;
-            gap: 7px;
-            flex-wrap: wrap;
-        }
-
-        .item-name {
-            font-size: 14.5px;
-            font-weight: 700;
-            color: var(--text);
-            word-break: break-word;
-        }
-
-        .item-row.is-done .item-name {
-            text-decoration: line-through;
-            color: var(--muted);
-        }
-
-        .room-tag {
-            font-size: 11px;
-            font-weight: 700;
-            padding: 1px 8px;
-            border-radius: 999px;
-            background: var(--wood-soft);
-            color: var(--wood);
-            border: 1px solid var(--border);
-        }
-
-        .item-note {
-            font-size: 12.5px;
-            color: var(--muted);
-            word-break: break-word;
-        }
-
-        .item-note a {
-            display: inline-flex;
-            align-items: center;
-            gap: 4px;
-            color: var(--primary);
-            font-weight: 700;
-            text-decoration: none;
-        }
-
-        .item-note a:hover {
-            color: var(--accent);
-            text-decoration: underline;
-        }
-
-        .item-side {
-            display: flex;
-            align-items: center;
-            gap: 5px;
-            flex-shrink: 0;
-        }
-
-        .price-pill {
-            font-family: 'Cairo', 'Tajawal', sans-serif;
-            font-size: 12px;
-            font-weight: 800;
-            padding: 4px 10px;
-            border-radius: 999px;
-            white-space: nowrap;
-        }
-
-        .price-pill.pending {
-            background: var(--accent-soft);
-            color: var(--accent-dark);
-            border: 1px solid var(--accent-border);
-        }
-
-        .price-pill.done {
-            background: var(--success-soft);
-            color: var(--primary);
-            border: 1px solid var(--success-border);
-        }
-
-        /* ============ الحالة الفارغة الترحيبية ============ */
-        .empty-state {
-            background: var(--surface);
-            border: 1.5px dashed var(--border-strong);
-            border-radius: var(--radius);
-            padding: 38px 20px;
-            text-align: center;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            gap: 10px;
-            box-shadow: var(--shadow-sm);
-        }
-
-        .empty-icon {
-            width: 58px;
-            height: 58px;
-            border-radius: 18px;
-            background: var(--primary-soft);
-            color: var(--primary);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 26px;
-        }
-
-        .empty-title {
-            font-family: 'Cairo', 'Tajawal', sans-serif;
-            font-size: 18px;
-            font-weight: 800;
-            color: var(--primary);
-        }
-
-        .empty-desc {
-            font-size: 13.5px;
-            color: var(--muted);
-            max-width: 440px;
-        }
-
-        /* ============ أدوات التذييل (وضع التعديل فقط) ============ */
-        .footer-tools {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 8px;
-            flex-wrap: wrap;
-            padding-top: 6px;
-        }
-
-        /* ============ النوافذ المنبثقة (Modals) ============ */
-        .modal-overlay {
-            position: fixed;
-            inset: 0;
-            z-index: 1000;
-            display: none;
-            align-items: center;
-            justify-content: center;
-            padding: 16px;
-            background: rgba(27, 41, 34, 0.48);
-            backdrop-filter: blur(4px);
-            -webkit-backdrop-filter: blur(4px);
-        }
-
-        .modal-overlay.open {
-            display: flex;
-        }
-
-        .modal-card {
-            width: 100%;
-            max-width: 360px;
-            background: var(--surface-soft);
-            border: 1px solid var(--border);
-            border-radius: 20px;
-            box-shadow: var(--shadow-lg);
-            overflow: hidden;
-        }
-
-        .modal-header {
-            padding: 14px 18px;
-            border-bottom: 1px solid var(--border);
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            background: var(--surface);
-        }
-
-        .modal-title {
-            font-size: 16px;
-            font-weight: 800;
-            color: var(--primary);
-        }
-
-        .modal-body {
-            padding: 18px;
-            display: flex;
-            flex-direction: column;
-            gap: 12px;
-        }
-
-        .field {
-            display: flex;
-            flex-direction: column;
-            gap: 5px;
-        }
-
-        .field label {
-            font-size: 12px;
-            font-weight: 700;
-            color: var(--muted);
-        }
-
-        .field-row {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 10px;
-        }
-
-        .modal-footer {
-            display: flex;
-            justify-content: flex-end;
-            gap: 8px;
-            padding-top: 4px;
-        }
-
-        /* ============ لوحة أرقام PIN (3×4) ============ */
-        .pin-card {
-            max-width: 304px;
-        }
-
-        .pin-subtitle {
-            text-align: center;
-            font-size: 13px;
-            color: var(--muted);
-        }
-
-        .pin-dots {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 14px;
-            padding: 6px 0;
-            direction: ltr;
-        }
-
-        .pin-dot {
-            width: 15px;
-            height: 15px;
-            border-radius: 50%;
-            border: 2px solid var(--border-strong);
-            background: transparent;
-            transition: background-color 0.12s ease, border-color 0.12s ease, transform 0.12s ease;
-        }
-
-        .pin-dot.filled {
-            background: var(--primary);
-            border-color: var(--primary);
-            transform: scale(1.12);
-        }
-
-        .pin-dot.error {
-            background: var(--danger);
-            border-color: var(--danger);
-        }
-
-        .pin-dot.success {
-            background: var(--success);
-            border-color: var(--success);
-        }
-
-        .pin-msg {
-            min-height: 18px;
-            text-align: center;
-            font-size: 12px;
-            font-weight: 700;
-            color: var(--wood);
-        }
-
-        .pin-msg.error {
-            color: var(--danger);
-        }
-
-        .pin-pad {
-            display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            gap: 8px;
-            direction: ltr;
-            user-select: none;
-        }
-
-        .pin-key {
-            font-family: 'Cairo', 'Tajawal', sans-serif;
-            height: 54px;
-            border-radius: 13px;
-            border: 1px solid var(--border);
-            background: var(--surface);
-            font-size: 20px;
-            font-weight: 700;
-            color: var(--text);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            transition: background-color 0.1s ease, border-color 0.1s ease;
-        }
-
-        .pin-key:hover {
-            background: var(--bg);
-            border-color: var(--wood);
-        }
-
-        .pin-key:active {
-            background: var(--primary-soft);
-            border-color: var(--primary);
-        }
-
-        .pin-key.action-clear {
-            background: var(--danger-soft);
-            border-color: var(--danger-border);
-            color: var(--danger);
-            font-size: 15px;
-        }
-
-        .pin-key.action-back {
-            background: var(--wood-soft);
-            font-size: 18px;
-            color: var(--wood);
-        }
-
-        @keyframes shake {
-            0%, 100% { transform: translateX(0); }
-            20%, 60% { transform: translateX(-7px); }
-            40%, 80% { transform: translateX(7px); }
-        }
-
-        .shake {
-            animation: shake 0.3s ease-in-out;
-        }
-
-        /* ============ إشعار Toast ============ */
-        .toast {
-            position: fixed;
-            bottom: 22px;
-            left: 50%;
-            transform: translateX(-50%);
-            z-index: 1200;
-            background: var(--primary);
-            color: #FFFFFF;
-            padding: 10px 18px;
-            border-radius: 12px;
-            font-family: 'Cairo', 'Tajawal', sans-serif;
-            font-size: 13px;
-            font-weight: 700;
-            box-shadow: var(--shadow-lg);
-            display: none;
-            pointer-events: none;
-        }
-
-        .toast.show {
-            display: block;
-        }
-
-        /* ============ التجاوب مع الجوال ============ */
-        @media (max-width: 700px) {
-            .bento-grid {
-                grid-template-columns: 1fr;
-            }
-            .bento-side {
-                grid-template-columns: 1fr 1fr;
-                grid-template-rows: auto;
-            }
-            .hero-amount {
-                font-size: 25px;
-            }
-        }
-
-        @media (max-width: 500px) {
-            .app { padding: 12px 10px 44px; }
-            .bento-hero { padding: 16px; }
-            .ring-wrap, .ring-svg { width: 88px; height: 88px; }
-            .ring-pct { font-size: 18px; }
-            .w-price { flex: 1 1 100px; width: auto; }
-            .w-select { flex: 1 1 110px; }
-            .stat-value { font-size: 20px; }
-        }
-    </style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#2C6352" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="نواقص" />
+  <title>نواقص | منصة تنظيم وإكمال متطلبات المنزل</title>
+
+  <!-- Google Fonts: Cairo & Tajawal -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet" />
+
+  <!-- SVG Favicon -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Crect width='128' height='128' rx='28' fill='%23F5F1E9'/%3E%3Cpath d='M64 26L26 58v40a8 8 0 008 8h60a8 8 0 008-8V58L64 26z' fill='none' stroke='%232C6352' stroke-width='9' stroke-linejoin='round'/%3E%3Cpath d='M48 70l11 11 23-24' fill='none' stroke='%23D97822' stroke-width='9' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='98' cy='96' r='20' fill='%23D97822'/%3E%3Cpath d='M98 87v18M89 96h18' stroke='%23FFFFFF' stroke-width='5' stroke-linecap='round'/%3E%3C/svg%3E" />
+
+  <style>
+    :root {
+      --primary: #2C6352;
+      --primary-light: #3D7D69;
+      --accent: #D97822;
+      --accent-hover: #C06718;
+      --wood: #9A633C;
+      --sage: #658A6E;
+      --bg: #F5F1E9;
+      --surface: #FFFFFF;
+      --surface-soft: #EFECE5;
+      --text: #1B2922;
+      --text-muted: #5C6B63;
+      --border: #E2DCD0;
+      --danger: #C24141;
+      --danger-soft: #FDECEC;
+      --radius: 18px;
+      --shadow: 0 8px 28px rgba(27, 41, 34, 0.06);
+      --shadow-sm: 0 2px 10px rgba(27, 41, 34, 0.04);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      font-family: 'Tajawal', sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.5;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    h1, h2, h3, h4, .num, .btn, .badge {
+      font-family: 'Cairo', sans-serif;
+    }
+
+    .container {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 16px 16px 90px;
+    }
+
+    /* Header */
+    .app-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: var(--surface);
+      padding: 14px 18px;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand svg {
+      width: 44px;
+      height: 44px;
+      flex-shrink: 0;
+    }
+
+    .brand-title h1 {
+      font-size: 1.35rem;
+      font-weight: 800;
+      color: var(--primary);
+      line-height: 1.2;
+    }
+
+    .brand-title p {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .sync-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      background: var(--surface-soft);
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+    }
+
+    .sync-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--wood);
+    }
+
+    .sync-badge.online .sync-dot { background: #2E9E63; }
+    .sync-badge.syncing .sync-dot { background: var(--accent); animation: pulse 1s infinite; }
+    .sync-badge.offline .sync-dot { background: var(--danger); }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.4; transform: scale(0.8); }
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      height: 40px;
+      padding: 0 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-family: 'Cairo', sans-serif;
+      font-weight: 700;
+      font-size: 0.86rem;
+      cursor: pointer;
+      transition: 0.2s ease;
+      white-space: nowrap;
+    }
+
+    .btn:hover { background: var(--surface-soft); }
+    .btn.primary {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+    .btn.primary:hover { background: var(--primary-light); }
+    .btn.accent {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+    .btn.accent:hover { background: var(--accent-hover); }
+    .btn.danger {
+      background: var(--danger-soft);
+      color: var(--danger);
+      border-color: #F4C7C7;
+    }
+    .btn.danger:hover { background: #FAD4D4; }
+    .btn.unlocked {
+      background: #EAF4EF;
+      color: var(--primary);
+      border-color: var(--primary);
+    }
+    .btn.sm {
+      height: 34px;
+      padding: 0 11px;
+      font-size: 0.8rem;
+      border-radius: 10px;
+    }
+
+    /* Pending Alert Bar (Edit Mode) */
+    .pending-banner {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: #FFF6ED;
+      border: 1.5px solid #F2C18D;
+      border-radius: 16px;
+      padding: 12px 16px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+    .pending-banner.show { display: flex; }
+    .pending-banner-info {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-family: 'Cairo', sans-serif;
+      font-weight: 700;
+      color: #8A450A;
+      font-size: 0.92rem;
+    }
+    .pending-count {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 26px;
+      height: 26px;
+      padding: 0 8px;
+      border-radius: 999px;
+      background: var(--accent);
+      color: #fff;
+      font-size: 0.8rem;
+      font-weight: 800;
+    }
+
+    /* Bento Summary Grid */
+    .bento-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+
+    .bento-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .bento-card.progress-card {
+      flex-direction: row;
+      align-items: center;
+      justify-content: space-between;
+      background: linear-gradient(135deg, var(--primary) 0%, #235042 100%);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    .bento-label {
+      font-size: 0.84rem;
+      color: var(--text-muted);
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+
+    .progress-card .bento-label { color: rgba(255,255,255,0.84); }
+
+    .bento-value {
+      font-family: 'Cairo', sans-serif;
+      font-size: 1.55rem;
+      font-weight: 800;
+      line-height: 1.2;
+    }
+
+    .bento-sub {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+    .progress-card .bento-sub { color: rgba(255,255,255,0.75); }
+
+    .progress-ring {
+      width: 68px;
+      height: 68px;
+      flex-shrink: 0;
+    }
+    .progress-ring circle {
+      fill: none;
+      stroke-width: 7;
+      transform: rotate(-90deg);
+      transform-origin: 50% 50%;
+    }
+    .progress-ring .ring-bg { stroke: rgba(255,255,255,0.2); }
+    .progress-ring .ring-fill {
+      stroke: var(--accent);
+      stroke-linecap: round;
+      transition: stroke-dashoffset 0.45s ease;
+    }
+
+    /* Toolbar */
+    .toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+
+    .tabs-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      margin-bottom: 16px;
+      scrollbar-width: thin;
+    }
+
+    .room-tab {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      min-width: 112px;
+      padding: 10px 14px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      cursor: pointer;
+      transition: 0.2s ease;
+      flex-shrink: 0;
+      text-align: right;
+    }
+    .room-tab:hover { border-color: var(--primary); }
+    .room-tab.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+    .room-tab-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-family: 'Cairo', sans-serif;
+      font-weight: 700;
+      font-size: 0.88rem;
+    }
+    .room-tab-count {
+      font-size: 0.72rem;
+      opacity: 0.8;
+    }
+    .mini-bar {
+      width: 100%;
+      height: 4px;
+      border-radius: 999px;
+      background: rgba(27,41,34,0.1);
+      overflow: hidden;
+    }
+    .room-tab.active .mini-bar { background: rgba(255,255,255,0.25); }
+    .mini-bar-fill {
+      height: 100%;
+      background: var(--accent);
+      border-radius: 999px;
+      transition: width 0.3s ease;
+    }
+
+    /* Lists */
+    .section-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin: 18px 0 10px;
+    }
+    .section-title {
+      font-family: 'Cairo', sans-serif;
+      font-size: 1rem;
+      font-weight: 800;
+      color: var(--primary);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .count-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 24px;
+      height: 22px;
+      padding: 0 7px;
+      border-radius: 999px;
+      background: var(--surface-soft);
+      color: var(--text-muted);
+      font-size: 0.76rem;
+      font-weight: 700;
+    }
+
+    .items-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .item-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px 16px;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      box-shadow: var(--shadow-sm);
+      transition: 0.2s ease;
+    }
+    .item-card.completed {
+      background: #FAF9F6;
+      opacity: 0.78;
+    }
+    .item-main {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      flex: 1;
+      min-width: 0;
+    }
+    .check-btn {
+      width: 24px;
+      height: 24px;
+      border-radius: 8px;
+      border: 2px solid var(--primary);
+      background: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      margin-top: 2px;
+      color: transparent;
+      font-weight: 800;
+      transition: 0.2s ease;
+    }
+    .check-btn:disabled {
+      cursor: default;
+      opacity: 0.6;
+    }
+    .check-btn.checked {
+      background: var(--sage);
+      border-color: var(--sage);
+      color: #fff;
+    }
+    .item-info { flex: 1; min-width: 0; }
+    .item-title {
+      font-family: 'Cairo', sans-serif;
+      font-weight: 700;
+      font-size: 0.98rem;
+      color: var(--text);
+      word-break: break-word;
+    }
+    .item-card.completed .item-title {
+      text-decoration: line-through;
+      color: var(--text-muted);
+    }
+    .item-meta {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 5px;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+    .meta-tag {
+      background: var(--surface-soft);
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-weight: 600;
+    }
+    .meta-price {
+      color: var(--wood);
+      font-weight: 700;
+      font-family: 'Cairo', sans-serif;
+    }
+    .item-note {
+      margin-top: 6px;
+      font-size: 0.84rem;
+      color: var(--text-muted);
+      word-break: break-word;
+    }
+    .item-note a {
+      color: var(--accent);
+      font-weight: 700;
+      text-decoration: none;
+    }
+    .item-note a:hover { text-decoration: underline; }
+
+    .item-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    /* Collapsible Completed */
+    .collapse-btn {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 16px;
+      margin-top: 18px;
+      border-radius: 14px;
+      border: 1px dashed var(--border);
+      background: rgba(255,255,255,0.65);
+      color: var(--text-muted);
+      font-family: 'Cairo', sans-serif;
+      font-weight: 700;
+      font-size: 0.9rem;
+      cursor: pointer;
+    }
+    .collapse-arrow { transition: transform 0.25s ease; }
+    .collapse-btn.open .collapse-arrow { transform: rotate(180deg); }
+    .completed-container { display: none; margin-top: 10px; }
+    .completed-container.open { display: flex; flex-direction: column; gap: 10px; }
+
+    /* Empty State */
+    .empty-state {
+      background: var(--surface);
+      border: 1.5px dashed var(--border);
+      border-radius: var(--radius);
+      padding: 36px 20px;
+      text-align: center;
+      color: var(--text-muted);
+    }
+    .empty-state .empty-icon { font-size: 2.2rem; margin-bottom: 8px; }
+    .empty-state h3 {
+      font-size: 1.05rem;
+      color: var(--primary);
+      margin-bottom: 4px;
+    }
+    .empty-state p { font-size: 0.88rem; margin-bottom: 14px; }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(27, 41, 34, 0.45);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 1000;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      width: 100%;
+      max-width: 440px;
+      background: var(--surface);
+      border-radius: 22px;
+      border: 1px solid var(--border);
+      box-shadow: 0 20px 50px rgba(0,0,0,0.16);
+      padding: 20px;
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+    .modal-header h2 {
+      font-size: 1.15rem;
+      color: var(--primary);
+    }
+    .close-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      color: var(--text);
+      font-size: 1.1rem;
+      cursor: pointer;
+    }
+
+    .form-group { margin-bottom: 12px; }
+    .form-group label {
+      display: block;
+      font-family: 'Cairo', sans-serif;
+      font-size: 0.84rem;
+      font-weight: 700;
+      margin-bottom: 5px;
+      color: var(--text);
+    }
+    .form-control {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: #FAF9F6;
+      font-family: 'Tajawal', sans-serif;
+      font-size: 0.94rem;
+      color: var(--text);
+      outline: none;
+    }
+    .form-control:focus {
+      border-color: var(--primary);
+      background: #fff;
+    }
+
+    /* Segmented Tabs inside Modal */
+    .seg-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      background: var(--surface-soft);
+      padding: 5px;
+      border-radius: 12px;
+      margin-bottom: 14px;
+    }
+    .seg-tab {
+      padding: 8px 10px;
+      border: none;
+      border-radius: 9px;
+      background: transparent;
+      font-family: 'Cairo', sans-serif;
+      font-weight: 700;
+      font-size: 0.84rem;
+      color: var(--text-muted);
+      cursor: pointer;
+    }
+    .seg-tab.active {
+      background: var(--surface);
+      color: var(--primary);
+      box-shadow: var(--shadow-sm);
+    }
+
+    /* PIN Keypad 3x4 */
+    .pin-display {
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      margin: 14px 0 18px;
+    }
+    .pin-dot {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      border: 2px solid var(--primary);
+      background: transparent;
+      transition: 0.15s ease;
+    }
+    .pin-dot.filled { background: var(--accent); border-color: var(--accent); }
+    .pin-error {
+      text-align: center;
+      color: var(--danger);
+      font-size: 0.84rem;
+      font-weight: 700;
+      min-height: 20px;
+      margin-bottom: 8px;
+    }
+    .keypad {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      direction: ltr;
+    }
+    .key-btn {
+      height: 54px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      font-family: 'Cairo', sans-serif;
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: var(--text);
+      cursor: pointer;
+      transition: 0.15s ease;
+    }
+    .key-btn:active { transform: scale(0.95); background: var(--surface-soft); }
+    .key-btn.action { font-size: 0.92rem; color: var(--primary); }
+
+    /* Pending Review List */
+    .pending-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .pending-card {
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      background: #FAF9F6;
+    }
+    .pending-card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+    .pending-type {
+      font-family: 'Cairo', sans-serif;
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: #FFF1E3;
+      color: var(--accent);
+    }
+    .pending-type.room {
+      background: #E8F3EE;
+      color: var(--primary);
+    }
+    .pending-title {
+      font-family: 'Cairo', sans-serif;
+      font-weight: 700;
+      font-size: 0.96rem;
+      color: var(--text);
+    }
+    .pending-link {
+      display: inline-block;
+      margin-top: 4px;
+      font-size: 0.82rem;
+      color: var(--accent);
+      font-weight: 700;
+      word-break: break-all;
+      text-decoration: none;
+    }
+    .pending-actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%) translateY(80px);
+      background: var(--text);
+      color: #fff;
+      padding: 10px 18px;
+      border-radius: 12px;
+      font-family: 'Cairo', sans-serif;
+      font-size: 0.86rem;
+      font-weight: 700;
+      opacity: 0;
+      transition: 0.25s ease;
+      z-index: 2000;
+      pointer-events: none;
+      text-align: center;
+      max-width: 90vw;
+    }
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    @media (max-width: 780px) {
+      .bento-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 480px) {
+      .app-header { padding: 12px 14px; }
+      .brand-title h1 { font-size: 1.18rem; }
+      .bento-value { font-size: 1.3rem; }
+      .item-card { flex-direction: column; }
+      .item-actions { width: 100%; justify-content: flex-end; }
+    }
+  </style>
 </head>
 <body>
-    <!-- شريط تنبيه علوي يظهر فقط عند فتح وضع التعديل -->
-    <div id="editBanner" class="edit-banner hidden">
-        <span>🔓</span>
-        <span>وضع التعديل مفعل — لا تنسَ القفل بعد الانتهاء</span>
+  <div class="container">
+    <!-- Header -->
+    <header class="app-header">
+      <div class="brand">
+        <svg viewBox="0 0 128 128" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <rect width="128" height="128" rx="28" fill="#F5F1E9"/>
+          <path d="M64 26L26 58v40a8 8 0 008 8h60a8 8 0 008-8V58L64 26z" fill="none" stroke="#2C6352" stroke-width="9" stroke-linejoin="round"/>
+          <path d="M48 70l11 11 23-24" fill="none" stroke="#D97822" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="98" cy="96" r="20" fill="#D97822"/>
+          <path d="M98 87v18M89 96h18" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round"/>
+        </svg>
+        <div class="brand-title">
+          <h1>نواقص</h1>
+          <p>منصة تنظيم وإكمال متطلبات المنزل</p>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <span id="syncBadge" class="sync-badge">
+          <span class="sync-dot"></span>
+          <span id="syncText">جاري الاتصال...</span>
+        </span>
+        <button class="btn sm" id="refreshBtn" title="تحديث من السحابة">↻</button>
+        <button class="btn accent sm" id="suggestBtn">+ اقتراح إضافة</button>
+        <button class="btn sm" id="lockBtn">🔒 وضع القراءة</button>
+      </div>
+    </header>
+
+    <!-- Pending Suggestions Banner (Only in Edit Mode) -->
+    <div id="pendingBanner" class="pending-banner">
+      <div class="pending-banner-info">
+        <span class="pending-count" id="pendingBannerCount">0</span>
+        <span>اقتراحات جديدة بانتظار مراجعتك</span>
+      </div>
+      <button class="btn accent sm" id="openPendingReviewBtn">مراجعة الاقتراحات</button>
     </div>
 
-    <main class="app">
-        <!-- 1. الشريط العلوي العائم (Glass Effect) -->
-        <header class="topbar">
-            <div class="brand">
-                <div class="brand-logo" aria-hidden="true">
-                    <!-- شعار نواقص: إطار منزل أخضر #2C6352 + صح برتقالي #D97822 + دائرة إضافة + برتقالية -->
-                    <svg width="34" height="34" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
-                        <path d="M10 28L31 11L52 28" stroke="#2C6352" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
-                        <path d="M16 25V49C16 51.2091 17.7909 53 20 53H34" stroke="#2C6352" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
-                        <path d="M46 25V36" stroke="#2C6352" stroke-width="5" stroke-linecap="round"/>
-                        <path d="M23 36.5L29 42.5L40 29.5" stroke="#D97822" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
-                        <circle cx="47" cy="48" r="10.5" fill="#D97822" stroke="#FFFFFF" stroke-width="2.5"/>
-                        <path d="M47 43.2V52.8M42.2 48H51.8" stroke="#FFFFFF" stroke-width="2.8" stroke-linecap="round"/>
-                    </svg>
-                </div>
-                <div>
-                    <h1 class="brand-title">نواقص</h1>
-                    <p class="brand-sub">منصة تنظيم وإكمال متطلبات المنزل</p>
-                </div>
-            </div>
-
-            <div class="topbar-actions">
-                <span id="syncPill" class="sync-pill" title="حالة الاتصال والمزامنة">
-                    <span class="sync-dot"></span>
-                    <span id="syncPillText">وضع محلي</span>
-                </span>
-                <button type="button" id="refreshBtn" class="btn-refresh" title="تحديث البيانات" aria-label="تحديث البيانات">↻</button>
-                <span id="modePill" class="mode-pill">
-                    <span class="mode-dot"></span>
-                    <span id="modePillText">وضع القراءة</span>
-                </span>
-                <button type="button" id="lockBtn" class="btn">
-                    <span id="lockBtnIcon">🔒</span>
-                    <span id="lockBtnText">إعداد القفل</span>
-                </button>
-            </div>
-        </header>
-
-        <!-- 2. بطاقات الملخص الإحصائي (Bento Grid) -->
-        <section class="bento-grid" aria-label="ملخص التجهيز">
-            <div class="bento-hero">
-                <div class="hero-info">
-                    <span class="hero-label">إجمالي المصروفات (المكتمل)</span>
-                    <strong id="heroSpent" class="hero-amount">0 ر.س</strong>
-                    <div class="hero-chips">
-                        <span class="hero-chip">إجمالي التكلفة: <span id="heroTotal">0 ر.س</span></span>
-                        <span class="hero-chip">الغرف: <span id="heroRoomsCount">0</span></span>
-                    </div>
-                </div>
-                <div class="ring-wrap" aria-label="نسبة الإنجاز">
-                    <svg class="ring-svg" viewBox="0 0 100 100">
-                        <circle class="ring-track" cx="50" cy="50" r="42"></circle>
-                        <circle id="ringProgress" class="ring-progress" cx="50" cy="50" r="42" stroke-dasharray="263.89" stroke-dashoffset="263.89"></circle>
-                    </svg>
-                    <div class="ring-center">
-                        <span id="ringPct" class="ring-pct">0%</span>
-                        <span class="ring-sub">مكتمل</span>
-                    </div>
-                </div>
-            </div>
-
-            <div class="bento-side">
-                <div class="stat-card done">
-                    <div>
-                        <span class="stat-label">المكتمل</span>
-                        <span id="statDoneCount" class="stat-value">0</span>
-                        <span id="statDoneSum" class="stat-sub">0 ر.س</span>
-                    </div>
-                    <div class="stat-icon" aria-hidden="true">✓</div>
-                </div>
-                <div class="stat-card pending">
-                    <div>
-                        <span class="stat-label">المتبقي</span>
-                        <span id="statPendingCount" class="stat-value">0</span>
-                        <span id="statPendingSum" class="stat-sub">0 ر.س</span>
-                    </div>
-                    <div class="stat-icon" aria-hidden="true">⏳</div>
-                </div>
-            </div>
-        </section>
-
-        <!-- 3. تبويبات الغرف الأفقية -->
-        <nav id="roomsTabs" class="tabs-row" aria-label="الغرف"></nav>
-
-        <!-- شريط إدارة الغرفة المحددة (وضع التعديل فقط) -->
-        <div id="roomManageBar" class="room-manage hidden">
-            <span id="roomManageLabel"></span>
-            <div class="room-manage-actions">
-                <button type="button" id="renameRoomBtn" class="btn btn-sm">إعادة تسمية</button>
-                <button type="button" id="deleteRoomBtn" class="btn btn-sm btn-danger">حذف الغرفة</button>
-            </div>
+    <!-- Bento Summary Grid -->
+    <section class="bento-grid">
+      <div class="bento-card progress-card">
+        <div>
+          <div class="bento-label">نسبة الإنجاز</div>
+          <div class="bento-value num" id="statPercent">0%</div>
+          <div class="bento-sub" id="statRatio">0 من 0 مكتمل</div>
         </div>
+        <svg class="progress-ring" viewBox="0 0 80 80">
+          <circle class="ring-bg" cx="40" cy="40" r="32"></circle>
+          <circle class="ring-fill" id="progressRingFill" cx="40" cy="40" r="32" stroke-dasharray="201.06" stroke-dashoffset="201.06"></circle>
+        </svg>
+      </div>
 
-        <!-- 4. شريط الإضافة السريعة (وضع التعديل فقط) -->
-        <form id="quickAddForm" class="quick-add hidden" novalidate>
-            <div class="quick-row">
-                <input type="text" id="quickName" class="input flex-1" placeholder="اسم الغرض أو الاحتياج..." required>
-                <input type="number" id="quickPrice" class="input w-price" min="0" step="0.01" placeholder="السعر (ر.س)">
-                <select id="quickRoom" class="select w-select" aria-label="الغرفة"></select>
-                <button type="submit" class="btn btn-accent">+ إضافة</button>
-            </div>
-            <input type="text" id="quickNote" class="input" placeholder="ملاحظة أو رابط منتج يبدأ بـ http/https (اختياري)...">
-        </form>
+      <div class="bento-card">
+        <div class="bento-label">إجمالي التكلفة</div>
+        <div class="bento-value num" id="statCost">0 ر.س</div>
+        <div class="bento-sub">للغرفة المحددة / الكل</div>
+      </div>
 
-        <!-- 5. قائمة الأغراض أو الحالة الفارغة الترحيبية -->
-        <section id="itemsContainer" class="items-section" aria-label="قائمة الاحتياجات"></section>
+      <div class="bento-card">
+        <div class="bento-label">المتبقي</div>
+        <div class="bento-value num" id="statRemaining" style="color: var(--accent);">0</div>
+        <div class="bento-sub">أغراض قيد الإكمال</div>
+      </div>
 
-        <!-- 6. أدوات التذييل (وضع التعديل فقط) -->
-        <footer id="footerTools" class="footer-tools hidden">
-            <button type="button" id="changePinBtn" class="btn btn-sm">🔑 تغيير رمز PIN</button>
-            <button type="button" id="exportBtn" class="btn btn-sm">تصدير نسخة (JSON)</button>
-            <label for="importFile" class="btn btn-sm" style="cursor: pointer;">استيراد نسخة (JSON)</label>
-            <input type="file" id="importFile" accept=".json,application/json" class="hidden">
-        </footer>
-    </main>
+      <div class="bento-card">
+        <div class="bento-label">المكتمل</div>
+        <div class="bento-value num" id="statDone" style="color: var(--sage);">0</div>
+        <div class="bento-sub">تم شراؤها أو تجهيزها</div>
+      </div>
+    </section>
 
-    <!-- ============ نافذة لوحة أرقام PIN (3×4) ============ -->
-    <div id="pinModal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="pinModalTitle">
-        <div id="pinCard" class="modal-card pin-card">
-            <div class="modal-header">
-                <h2 id="pinModalTitle" class="modal-title">أدخل رمز PIN</h2>
-                <button type="button" id="closePinBtn" class="btn-icon" aria-label="إغلاق">✕</button>
-            </div>
-            <div class="modal-body">
-                <p id="pinSubtitle" class="pin-subtitle">أدخل رمز القفل لفتح وضع التعديل</p>
-                <div id="pinDots" class="pin-dots">
-                    <span class="pin-dot"></span>
-                    <span class="pin-dot"></span>
-                    <span class="pin-dot"></span>
-                    <span class="pin-dot"></span>
-                </div>
-                <p id="pinMsg" class="pin-msg"></p>
-                <div id="pinPad" class="pin-pad">
-                    <button type="button" class="pin-key" data-digit="1">1</button>
-                    <button type="button" class="pin-key" data-digit="2">2</button>
-                    <button type="button" class="pin-key" data-digit="3">3</button>
-                    <button type="button" class="pin-key" data-digit="4">4</button>
-                    <button type="button" class="pin-key" data-digit="5">5</button>
-                    <button type="button" class="pin-key" data-digit="6">6</button>
-                    <button type="button" class="pin-key" data-digit="7">7</button>
-                    <button type="button" class="pin-key" data-digit="8">8</button>
-                    <button type="button" class="pin-key" data-digit="9">9</button>
-                    <button type="button" class="pin-key action-clear" data-action="clear" title="مسح">C</button>
-                    <button type="button" class="pin-key" data-digit="0">0</button>
-                    <button type="button" class="pin-key action-back" data-action="back" title="حذف">⌫</button>
-                </div>
-            </div>
-        </div>
+    <!-- Edit Mode Toolbar -->
+    <div id="editToolbar" class="toolbar" style="display: none;">
+      <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+        <button class="btn accent sm" id="addItemBtn">+ إضافة غرض</button>
+        <button class="btn primary sm" id="manageRoomsBtn">إدارة الغرف</button>
+      </div>
+      <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+        <button class="btn sm" id="exportBtn">تصدير JSON</button>
+        <button class="btn sm" id="importBtn">استيراد JSON</button>
+        <button class="btn sm" id="changePinBtn">تغيير PIN</button>
+        <input type="file" id="importFileInput" accept=".json,application/json" style="display: none;" />
+      </div>
     </div>
 
-    <!-- ============ نافذة إضافة / تعديل غرفة ============ -->
-    <div id="roomModal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="roomModalTitle">
-        <div class="modal-card">
-            <div class="modal-header">
-                <h2 id="roomModalTitle" class="modal-title">غرفة جديدة</h2>
-                <button type="button" id="closeRoomBtn" class="btn-icon" aria-label="إغلاق">✕</button>
-            </div>
-            <form id="roomForm" class="modal-body">
-                <input type="hidden" id="roomEditId">
-                <div class="field-row">
-                    <div class="field">
-                        <label for="roomNameInput">اسم الغرفة</label>
-                        <input type="text" id="roomNameInput" class="input" placeholder="مثال: الصالة" required>
-                    </div>
-                    <div class="field">
-                        <label for="roomIconInput">أيقونة (إيموجي)</label>
-                        <input type="text" id="roomIconInput" class="input" placeholder="🏠" maxlength="4">
-                    </div>
-                </div>
-                <div class="modal-footer">
-                    <button type="button" id="cancelRoomBtn" class="btn btn-sm">إلغاء</button>
-                    <button type="submit" class="btn btn-sm btn-primary">حفظ</button>
-                </div>
-            </form>
-        </div>
+    <!-- Room Tabs -->
+    <div id="roomTabs" class="tabs-wrap"></div>
+
+    <!-- Remaining Items -->
+    <div class="section-header">
+      <div class="section-title">
+        <span>المتبقي</span>
+        <span class="count-pill" id="remainingCountPill">0</span>
+      </div>
     </div>
+    <div id="remainingList" class="items-list"></div>
 
-    <!-- ============ نافذة تعديل غرض ============ -->
-    <div id="itemModal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="itemModalTitle">
-        <div class="modal-card">
-            <div class="modal-header">
-                <h2 id="itemModalTitle" class="modal-title">تعديل الغرض</h2>
-                <button type="button" id="closeItemBtn" class="btn-icon" aria-label="إغلاق">✕</button>
-            </div>
-            <form id="itemForm" class="modal-body">
-                <input type="hidden" id="itemEditId">
-                <div class="field">
-                    <label for="itemEditName">اسم الغرض</label>
-                    <input type="text" id="itemEditName" class="input" required>
-                </div>
-                <div class="field-row">
-                    <div class="field">
-                        <label for="itemEditPrice">السعر (ر.س)</label>
-                        <input type="number" id="itemEditPrice" class="input" min="0" step="0.01" placeholder="0">
-                    </div>
-                    <div class="field">
-                        <label for="itemEditRoom">الغرفة</label>
-                        <select id="itemEditRoom" class="select"></select>
-                    </div>
-                </div>
-                <div class="field">
-                    <label for="itemEditNote">ملاحظة أو رابط (اختياري)</label>
-                    <input type="text" id="itemEditNote" class="input" placeholder="مثال: من إيكيا أو https://...">
-                </div>
-                <div class="modal-footer">
-                    <button type="button" id="cancelItemBtn" class="btn btn-sm">إلغاء</button>
-                    <button type="submit" class="btn btn-sm btn-primary">حفظ التغييرات</button>
-                </div>
-            </form>
-        </div>
+    <!-- Completed Items (Collapsible) -->
+    <button type="button" class="collapse-btn" id="completedToggleBtn" style="display: none;">
+      <span>المكتمل (<span id="completedCountPill">0</span>)</span>
+      <span class="collapse-arrow">▼</span>
+    </button>
+    <div id="completedList" class="completed-container"></div>
+  </div>
+
+  <!-- PIN Modal -->
+  <div class="modal-backdrop" id="pinModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 id="pinModalTitle">أدخل رمز القفل</h2>
+        <button class="close-btn" data-close="pinModal">×</button>
+      </div>
+      <p id="pinModalDesc" style="font-size: 0.86rem; color: var(--text-muted); text-align: center;"></p>
+      <div class="pin-display" id="pinDots">
+        <span class="pin-dot"></span>
+        <span class="pin-dot"></span>
+        <span class="pin-dot"></span>
+        <span class="pin-dot"></span>
+      </div>
+      <div class="pin-error" id="pinError"></div>
+      <div class="keypad" id="keypad">
+        <button class="key-btn" data-key="1">1</button>
+        <button class="key-btn" data-key="2">2</button>
+        <button class="key-btn" data-key="3">3</button>
+        <button class="key-btn" data-key="4">4</button>
+        <button class="key-btn" data-key="5">5</button>
+        <button class="key-btn" data-key="6">6</button>
+        <button class="key-btn" data-key="7">7</button>
+        <button class="key-btn" data-key="8">8</button>
+        <button class="key-btn" data-key="9">9</button>
+        <button class="key-btn action" data-key="clear">مسح</button>
+        <button class="key-btn" data-key="0">0</button>
+        <button class="key-btn action" data-key="back">⌫</button>
+      </div>
     </div>
+  </div>
 
-    <!-- ============ نافذة تأكيد الحذف ============ -->
-    <div id="confirmModal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
-        <div class="modal-card">
-            <div class="modal-header">
-                <h2 id="confirmTitle" class="modal-title">تأكيد الحذف</h2>
-                <button type="button" id="closeConfirmBtn" class="btn-icon" aria-label="إغلاق">✕</button>
-            </div>
-            <div class="modal-body">
-                <p id="confirmText" style="font-size: 13.5px; color: var(--muted);"></p>
-                <div class="modal-footer">
-                    <button type="button" id="cancelConfirmBtn" class="btn btn-sm">إلغاء</button>
-                    <button type="button" id="okConfirmBtn" class="btn btn-sm btn-danger">حذف</button>
-                </div>
-            </div>
+  <!-- Suggest Modal (Read Mode) -->
+  <div class="modal-backdrop" id="suggestModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h2>اقتراح إضافة</h2>
+        <button class="close-btn" data-close="suggestModal">×</button>
+      </div>
+      <p style="font-size: 0.84rem; color: var(--text-muted); margin-bottom: 12px;">
+        سيصل اقتراحك للمراجعة، وعند قبوله سيُضاف مباشرة إلى القائمة الرسمية.
+      </p>
+      <div class="seg-tabs">
+        <button type="button" class="seg-tab active" data-suggest-tab="item">شيء داخل غرفة</button>
+        <button type="button" class="seg-tab" data-suggest-tab="room">غرفة جديدة</button>
+      </div>
+
+      <form id="suggestItemForm">
+        <div class="form-group">
+          <label for="suggestRoomSelect">اختر الغرفة</label>
+          <select id="suggestRoomSelect" class="form-control" required></select>
         </div>
+        <div class="form-group">
+          <label for="suggestItemName">اسم الشيء</label>
+          <input type="text" id="suggestItemName" class="form-control" placeholder="مثال: طاولة قهوة" required />
+        </div>
+        <div class="form-group">
+          <label for="suggestItemLink">رابط الشيء (اختياري)</label>
+          <input type="url" id="suggestItemLink" class="form-control" placeholder="https://..." />
+        </div>
+        <button type="submit" class="btn accent" style="width: 100%;">إرسال الاقتراح</button>
+      </form>
+
+      <form id="suggestRoomForm" style="display: none;">
+        <div class="form-group">
+          <label for="suggestRoomName">اسم الغرفة المقترحة</label>
+          <input type="text" id="suggestRoomName" class="form-control" placeholder="مثال: غرفة الضيوف" required />
+        </div>
+        <button type="submit" class="btn primary" style="width: 100%;">إرسال اقتراح الغرفة</button>
+      </form>
     </div>
-
-    <!-- إشعار Toast -->
-    <div id="toast" class="toast" role="status" aria-live="polite"></div>
-
-    <script>
-        (function () {
-            'use strict';
-
-            // =========================================================================
-            // إعدادات الربط السحابي (Firebase Realtime Database - REST API)
-            // اتركه فارغاً ('') للعمل محلياً عبر localStorage.
-            // لتفعيل المزامنة السحابية ضع رابط قاعدة البيانات مثل:
-            // 'https://nawaqis-app-default-rtdb.europe-west1.firebasedatabase.app/nawaqis.json'
-            // =========================================================================
-            const FIREBASE_DB_URL = "https://nawaqis-app-default-rtdb.europe-west1.firebasedatabase.app/nawaqis.json";
-            const STORAGE_KEY = 'nawaqis_app_state_v1';
-            const RING_CIRCUMFERENCE = 2 * Math.PI * 42; // 263.89
-
-            // توليد أيقونة Apple Touch Icon (180x180 PNG) عبر Canvas بأمان
-            function generateAppleTouchIcon() {
-                try {
-                    const canvas = document.createElement('canvas');
-                    canvas.width = 180;
-                    canvas.height = 180;
-                    const ctx = canvas.getContext('2d');
-                    if (!ctx) return;
-
-                    ctx.fillStyle = '#F5F1E9';
-                    ctx.fillRect(0, 0, 180, 180);
-
-                    const scale = 180 / 64;
-                    ctx.save();
-                    ctx.scale(scale, scale);
-
-                    // إطار المنزل الأخضر #2C6352
-                    ctx.strokeStyle = '#2C6352';
-                    ctx.lineWidth = 5;
-                    ctx.lineCap = 'round';
-                    ctx.lineJoin = 'round';
-
-                    ctx.beginPath();
-                    ctx.moveTo(10, 28);
-                    ctx.lineTo(31, 11);
-                    ctx.lineTo(52, 28);
-                    ctx.stroke();
-
-                    ctx.beginPath();
-                    ctx.moveTo(16, 25);
-                    ctx.lineTo(16, 49);
-                    ctx.quadraticCurveTo(16, 53, 20, 53);
-                    ctx.lineTo(34, 53);
-                    ctx.stroke();
-
-                    ctx.beginPath();
-                    ctx.moveTo(46, 25);
-                    ctx.lineTo(46, 36);
-                    ctx.stroke();
-
-                    // علامة الصح البرتقالية #D97822
-                    ctx.strokeStyle = '#D97822';
-                    ctx.beginPath();
-                    ctx.moveTo(23, 36.5);
-                    ctx.lineTo(29, 42.5);
-                    ctx.lineTo(40, 29.5);
-                    ctx.stroke();
-
-                    // دائرة الإضافة البرتقالية #D97822
-                    ctx.fillStyle = '#D97822';
-                    ctx.strokeStyle = '#FFFFFF';
-                    ctx.lineWidth = 2.5;
-                    ctx.beginPath();
-                    ctx.arc(47, 48, 10.5, 0, Math.PI * 2);
-                    ctx.fill();
-                    ctx.stroke();
-
-                    // علامة + بيضاء
-                    ctx.strokeStyle = '#FFFFFF';
-                    ctx.lineWidth = 2.8;
-                    ctx.beginPath();
-                    ctx.moveTo(47, 43.2);
-                    ctx.lineTo(47, 52.8);
-                    ctx.moveTo(42.2, 48);
-                    ctx.lineTo(51.8, 48);
-                    ctx.stroke();
-
-                    ctx.restore();
-
-                    const link = document.createElement('link');
-                    link.rel = 'apple-touch-icon';
-                    link.sizes = '180x180';
-                    link.href = canvas.toDataURL('image/png');
-                    document.head.appendChild(link);
-                } catch (e) {
-                    // تجاهل أي قيود أمنية في المتصفح
-                }
-            }
-
-            // هيكل البيانات الافتراضي المصفّر تماماً
-            function createEmptyState() {
-                return {
-                    rooms: [],
-                    items: [],
-                    settings: { pin: null }
-                };
-            }
-
-            function normalizeState(raw) {
-                if (!raw || typeof raw !== 'object') return createEmptyState();
-                const rooms = Array.isArray(raw.rooms) ? raw.rooms : [];
-                const items = Array.isArray(raw.items) ? raw.items : [];
-                const pin = raw.settings && typeof raw.settings.pin === 'string' && /^\d{4}$/.test(raw.settings.pin)
-                    ? raw.settings.pin
-                    : null;
-                return { rooms, items, settings: { pin } };
-            }
-
-            function isCloudEnabled() {
-                return typeof FIREBASE_DB_URL === 'string' && /^https?:\/\//i.test(FIREBASE_DB_URL.trim());
-            }
-
-            // ================= الحالة =================
-            let state = createEmptyState();
-            let activeRoomId = 'all';
-            let isUnlocked = false;
-            let completedCollapsed = false;
-
-            // حالة لوحة أرقام PIN
-            let pinBuffer = '';
-            let pinMode = 'unlock'; // 'setup' | 'setup-confirm' | 'unlock' | 'change-new' | 'change-confirm'
-            let pendingPin = '';
-            let pinBusy = false;
-            let pinTimer = null;
-
-            // حالة التأكيد والإشعار
-            let confirmHandler = null;
-            let toastTimer = null;
-
-            // ================= عناصر DOM =================
-            const el = {
-                editBanner: document.getElementById('editBanner'),
-                syncPill: document.getElementById('syncPill'),
-                syncPillText: document.getElementById('syncPillText'),
-                refreshBtn: document.getElementById('refreshBtn'),
-                modePill: document.getElementById('modePill'),
-                modePillText: document.getElementById('modePillText'),
-                lockBtn: document.getElementById('lockBtn'),
-                lockBtnIcon: document.getElementById('lockBtnIcon'),
-                lockBtnText: document.getElementById('lockBtnText'),
-
-                heroSpent: document.getElementById('heroSpent'),
-                heroTotal: document.getElementById('heroTotal'),
-                heroRoomsCount: document.getElementById('heroRoomsCount'),
-                ringProgress: document.getElementById('ringProgress'),
-                ringPct: document.getElementById('ringPct'),
-                statDoneCount: document.getElementById('statDoneCount'),
-                statDoneSum: document.getElementById('statDoneSum'),
-                statPendingCount: document.getElementById('statPendingCount'),
-                statPendingSum: document.getElementById('statPendingSum'),
-
-                roomsTabs: document.getElementById('roomsTabs'),
-                roomManageBar: document.getElementById('roomManageBar'),
-                roomManageLabel: document.getElementById('roomManageLabel'),
-                renameRoomBtn: document.getElementById('renameRoomBtn'),
-                deleteRoomBtn: document.getElementById('deleteRoomBtn'),
-
-                quickAddForm: document.getElementById('quickAddForm'),
-                quickName: document.getElementById('quickName'),
-                quickPrice: document.getElementById('quickPrice'),
-                quickRoom: document.getElementById('quickRoom'),
-                quickNote: document.getElementById('quickNote'),
-
-                itemsContainer: document.getElementById('itemsContainer'),
-                footerTools: document.getElementById('footerTools'),
-                changePinBtn: document.getElementById('changePinBtn'),
-                exportBtn: document.getElementById('exportBtn'),
-                importFile: document.getElementById('importFile'),
-
-                pinModal: document.getElementById('pinModal'),
-                pinCard: document.getElementById('pinCard'),
-                pinModalTitle: document.getElementById('pinModalTitle'),
-                pinSubtitle: document.getElementById('pinSubtitle'),
-                pinMsg: document.getElementById('pinMsg'),
-                pinDots: document.querySelectorAll('#pinDots .pin-dot'),
-                pinPad: document.getElementById('pinPad'),
-                closePinBtn: document.getElementById('closePinBtn'),
-
-                roomModal: document.getElementById('roomModal'),
-                roomModalTitle: document.getElementById('roomModalTitle'),
-                roomForm: document.getElementById('roomForm'),
-                roomEditId: document.getElementById('roomEditId'),
-                roomNameInput: document.getElementById('roomNameInput'),
-                roomIconInput: document.getElementById('roomIconInput'),
-                closeRoomBtn: document.getElementById('closeRoomBtn'),
-                cancelRoomBtn: document.getElementById('cancelRoomBtn'),
-
-                itemModal: document.getElementById('itemModal'),
-                itemForm: document.getElementById('itemForm'),
-                itemEditId: document.getElementById('itemEditId'),
-                itemEditName: document.getElementById('itemEditName'),
-                itemEditPrice: document.getElementById('itemEditPrice'),
-                itemEditRoom: document.getElementById('itemEditRoom'),
-                itemEditNote: document.getElementById('itemEditNote'),
-                closeItemBtn: document.getElementById('closeItemBtn'),
-                cancelItemBtn: document.getElementById('cancelItemBtn'),
-
-                confirmModal: document.getElementById('confirmModal'),
-                confirmTitle: document.getElementById('confirmTitle'),
-                confirmText: document.getElementById('confirmText'),
-                closeConfirmBtn: document.getElementById('closeConfirmBtn'),
-                cancelConfirmBtn: document.getElementById('cancelConfirmBtn'),
-                okConfirmBtn: document.getElementById('okConfirmBtn'),
-                toast: document.getElementById('toast')
-            };
-
-            // ================= مؤشر المزامنة =================
-            function setSyncStatus(status, label) {
-                el.syncPill.className = 'sync-pill' + (status ? ' ' + status : '');
-                el.syncPillText.textContent = label;
-            }
-
-            // ================= التخزين المحلي والسحابي (REST API) =================
-            function saveLocal() {
-                try {
-                    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-                } catch (e) {
-                    // تجاهل قيود التخزين
-                }
-            }
-
-            function loadLocal() {
-                try {
-                    const raw = window.localStorage.getItem(STORAGE_KEY);
-                    if (raw) {
-                        state = normalizeState(JSON.parse(raw));
-                        return;
-                    }
-                } catch (e) {
-                    // العودة للبيانات المصفرة
-                }
-                state = createEmptyState();
-                saveLocal();
-            }
-
-            async function pushToCloud() {
-                if (!isCloudEnabled()) {
-                    setSyncStatus('', 'وضع محلي');
-                    return;
-                }
-                setSyncStatus('syncing', 'جاري الحفظ...');
-                try {
-                    const res = await fetch(FIREBASE_DB_URL.trim(), {
-                        method: 'PUT',
-                        headers: { 'Content-Type': 'application/json' },
-                        body: JSON.stringify(state)
-                    });
-                    if (!res.ok) throw new Error('HTTP ' + res.status);
-                    setSyncStatus('online', 'متصل سحابياً');
-                } catch (e) {
-                    setSyncStatus('error', 'تعذرت المزامنة');
-                }
-            }
-
-            async function pullFromCloud(showToastOnDone) {
-                if (!isCloudEnabled()) {
-                    loadLocal();
-                    setSyncStatus('', 'وضع محلي');
-                    render();
-                    if (showToastOnDone) toast('تم التحديث من الذاكرة المحلية');
-                    return;
-                }
-                setSyncStatus('syncing', 'جاري المزامنة...');
-                try {
-                    const res = await fetch(FIREBASE_DB_URL.trim(), { method: 'GET', cache: 'no-store' });
-                    if (!res.ok) throw new Error('HTTP ' + res.status);
-                    const data = await res.json();
-                    state = data === null ? createEmptyState() : normalizeState(data);
-                    saveLocal();
-                    setSyncStatus('online', 'متصل سحابياً');
-                    render();
-                    if (showToastOnDone) toast('تم التحديث من السحابة');
-                } catch (e) {
-                    loadLocal();
-                    setSyncStatus('error', 'وضع محلي (أوفلاين)');
-                    render();
-                    if (showToastOnDone) toast('تعذر الاتصال، تم عرض النسخة المحلية');
-                }
-            }
-
-            function saveState() {
-                saveLocal();
-                if (isCloudEnabled()) {
-                    pushToCloud();
-                } else {
-                    setSyncStatus('', 'وضع محلي');
-                }
-            }
-
-            // ================= دوال مساعدة =================
-            function uid(prefix) {
-                return prefix + '_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7);
-            }
-
-            function formatMoney(value) {
-                const n = Number(value) || 0;
-                return n.toLocaleString('en-US', { maximumFractionDigits: 2 }) + ' ر.س';
-            }
-
-            function toast(message) {
-                el.toast.textContent = message;
-                el.toast.classList.add('show');
-                if (toastTimer) clearTimeout(toastTimer);
-                toastTimer = setTimeout(() => el.toast.classList.remove('show'), 2200);
-            }
-
-            function openModal(modal) { modal.classList.add('open'); }
-            function closeModal(modal) { modal.classList.remove('open'); }
-            function isModalOpen(modal) { return modal.classList.contains('open'); }
-
-            // ================= نظام لوحة أرقام PIN (3×4) =================
-            function clearPinTimer() {
-                if (pinTimer) {
-                    clearTimeout(pinTimer);
-                    pinTimer = null;
-                }
-            }
-
-            function paintDots(mode) {
-                el.pinDots.forEach((dot, i) => {
-                    dot.className = 'pin-dot';
-                    if (mode === 'error') dot.classList.add('error');
-                    else if (mode === 'success') dot.classList.add('success');
-                    else if (i < pinBuffer.length) dot.classList.add('filled');
-                });
-            }
-
-            function openPinPad(mode) {
-                clearPinTimer();
-                pinMode = mode;
-                pinBuffer = '';
-                pinBusy = false;
-                el.pinMsg.className = 'pin-msg';
-                el.pinMsg.textContent = '';
-
-                if (mode === 'setup') {
-                    pendingPin = '';
-                    el.pinModalTitle.textContent = 'إنشاء رمز قفل جديد';
-                    el.pinSubtitle.textContent = 'اختر رمز PIN من 4 أرقام لحماية التعديل';
-                } else if (mode === 'setup-confirm') {
-                    el.pinModalTitle.textContent = 'تأكيد رمز القفل';
-                    el.pinSubtitle.textContent = 'أعد إدخال الأرقام الأربعة للتأكيد';
-                } else if (mode === 'unlock') {
-                    el.pinModalTitle.textContent = 'أدخل رمز PIN';
-                    el.pinSubtitle.textContent = 'أدخل رمز القفل لفتح وضع التعديل';
-                } else if (mode === 'change-new') {
-                    pendingPin = '';
-                    el.pinModalTitle.textContent = 'تغيير رمز PIN';
-                    el.pinSubtitle.textContent = 'أدخل الرمز الجديد (4 أرقام)';
-                } else if (mode === 'change-confirm') {
-                    el.pinModalTitle.textContent = 'تأكيد الرمز الجديد';
-                    el.pinSubtitle.textContent = 'أعد إدخال الرمز الجديد للتأكيد';
-                }
-
-                paintDots('normal');
-                openModal(el.pinModal);
-            }
-
-            function closePinPad() {
-                clearPinTimer();
-                pinBuffer = '';
-                pinBusy = false;
-                closeModal(el.pinModal);
-            }
-
-            function pinError(msg) {
-                pinBusy = true;
-                el.pinMsg.textContent = msg;
-                el.pinMsg.className = 'pin-msg error';
-                paintDots('error');
-                el.pinCard.classList.remove('shake');
-                void el.pinCard.offsetWidth;
-                el.pinCard.classList.add('shake');
-
-                pinTimer = setTimeout(() => {
-                    pinBuffer = '';
-                    pinBusy = false;
-                    paintDots('normal');
-                }, 420);
-            }
-
-            function evaluatePin() {
-                if (pinMode === 'setup') {
-                    pendingPin = pinBuffer;
-                    paintDots('success');
-                    pinTimer = setTimeout(() => openPinPad('setup-confirm'), 180);
-                } else if (pinMode === 'setup-confirm') {
-                    if (pinBuffer === pendingPin) {
-                        state.settings.pin = pendingPin;
-                        saveState();
-                        paintDots('success');
-                        pinTimer = setTimeout(() => {
-                            isUnlocked = true;
-                            closePinPad();
-                            render();
-                            toast('تم إنشاء رمز PIN وفتح وضع التعديل');
-                        }, 200);
-                    } else {
-                        pinError('الرمزان غير متطابقين، حاول مجدداً');
-                        pinTimer = setTimeout(() => {
-                            if (isModalOpen(el.pinModal)) openPinPad('setup');
-                        }, 650);
-                    }
-                } else if (pinMode === 'unlock') {
-                    if (pinBuffer === state.settings.pin) {
-                        paintDots('success');
-                        pinTimer = setTimeout(() => {
-                            isUnlocked = true;
-                            closePinPad();
-                            render();
-                            toast('تم فتح وضع التعديل');
-                        }, 180);
-                    } else {
-                        pinError('رمز PIN غير صحيح');
-                    }
-                } else if (pinMode === 'change-new') {
-                    pendingPin = pinBuffer;
-                    paintDots('success');
-                    pinTimer = setTimeout(() => openPinPad('change-confirm'), 180);
-                } else if (pinMode === 'change-confirm') {
-                    if (pinBuffer === pendingPin) {
-                        state.settings.pin = pendingPin;
-                        saveState();
-                        paintDots('success');
-                        pinTimer = setTimeout(() => {
-                            closePinPad();
-                            toast('تم تحديث رمز PIN بنجاح');
-                        }, 180);
-                    } else {
-                        pinError('الرمزان غير متطابقين، حاول مجدداً');
-                        pinTimer = setTimeout(() => {
-                            if (isModalOpen(el.pinModal)) openPinPad('change-new');
-                        }, 650);
-                    }
-                }
-            }
-
-            function pushDigit(d) {
-                if (!isModalOpen(el.pinModal) || pinBusy || pinBuffer.length >= 4) return;
-                el.pinMsg.textContent = '';
-                el.pinMsg.className = 'pin-msg';
-                pinBuffer += d;
-                paintDots('normal');
-                if (pinBuffer.length === 4) {
-                    pinBusy = true;
-                    pinTimer = setTimeout(evaluatePin, 100);
-                }
-            }
-
-            function popDigit() {
-                if (!isModalOpen(el.pinModal) || pinBusy || pinBuffer.length === 0) return;
-                pinBuffer = pinBuffer.slice(0, -1);
-                paintDots('normal');
-            }
-
-            function clearDigits() {
-                if (!isModalOpen(el.pinModal) || pinBusy) return;
-                pinBuffer = '';
-                el.pinMsg.textContent = '';
-                paintDots('normal');
-            }
-
-            // ================= العرض (Render) =================
-            function renderHeader() {
-                el.editBanner.classList.toggle('hidden', !isUnlocked);
-                el.footerTools.classList.toggle('hidden', !isUnlocked);
-                el.quickAddForm.classList.toggle('hidden', !isUnlocked || state.rooms.length === 0);
-
-                if (isUnlocked) {
-                    el.modePill.classList.add('unlocked');
-                    el.modePillText.textContent = 'وضع التعديل';
-                    el.lockBtnIcon.textContent = '🔓';
-                    el.lockBtnText.textContent = 'قفل';
-                } else {
-                    el.modePill.classList.remove('unlocked');
-                    el.modePillText.textContent = 'وضع القراءة';
-                    el.lockBtnIcon.textContent = '🔒';
-                    el.lockBtnText.textContent = state.settings.pin ? 'فتح التعديل' : 'إعداد القفل';
-                }
-            }
-
-            function renderSummary() {
-                const total = state.items.length;
-                const doneItems = state.items.filter(i => i.completed);
-                const pendingItems = state.items.filter(i => !i.completed);
-
-                const doneSum = doneItems.reduce((s, i) => s + (Number(i.price) || 0), 0);
-                const pendingSum = pendingItems.reduce((s, i) => s + (Number(i.price) || 0), 0);
-                const pct = total > 0 ? Math.round((doneItems.length / total) * 100) : 0;
-
-                el.heroSpent.textContent = formatMoney(doneSum);
-                el.heroTotal.textContent = formatMoney(doneSum + pendingSum);
-                el.heroRoomsCount.textContent = String(state.rooms.length);
-                el.ringPct.textContent = pct + '%';
-
-                const offset = RING_CIRCUMFERENCE - (pct / 100) * RING_CIRCUMFERENCE;
-                el.ringProgress.setAttribute('stroke-dasharray', String(RING_CIRCUMFERENCE.toFixed(2)));
-                el.ringProgress.setAttribute('stroke-dashoffset', String(offset.toFixed(2)));
-
-                el.statDoneCount.textContent = doneItems.length;
-                el.statDoneSum.textContent = formatMoney(doneSum);
-                el.statPendingCount.textContent = pendingItems.length;
-                el.statPendingSum.textContent = formatMoney(pendingSum);
-            }
-
-            function createRoomTab(id, icon, name, roomItems) {
-                const total = roomItems.length;
-                const done = roomItems.filter(i => i.completed).length;
-                const pct = total > 0 ? Math.round((done / total) * 100) : 0;
-
-                const btn = document.createElement('button');
-                btn.type = 'button';
-                btn.className = 'room-tab' + (activeRoomId === id ? ' active' : '');
-
-                const iconSpan = document.createElement('span');
-                iconSpan.textContent = icon || '🏠';
-                btn.appendChild(iconSpan);
-
-                const nameSpan = document.createElement('span');
-                nameSpan.textContent = name;
-                btn.appendChild(nameSpan);
-
-                const countSpan = document.createElement('span');
-                countSpan.className = 'tab-count';
-                countSpan.textContent = done + '/' + total;
-                btn.appendChild(countSpan);
-
-                const bar = document.createElement('span');
-                bar.className = 'tab-progress';
-                const fill = document.createElement('span');
-                fill.className = 'tab-progress-fill';
-                fill.style.width = pct + '%';
-                bar.appendChild(fill);
-                btn.appendChild(bar);
-
-                btn.addEventListener('click', () => {
-                    activeRoomId = id;
-                    render();
-                });
-                return btn;
-            }
-
-            function renderRooms() {
-                el.roomsTabs.innerHTML = '';
-                el.roomsTabs.appendChild(createRoomTab('all', '🏡', 'الكل', state.items));
-
-                state.rooms.forEach(room => {
-                    const rItems = state.items.filter(i => i.roomId === room.id);
-                    el.roomsTabs.appendChild(createRoomTab(room.id, room.icon || '🏠', room.name, rItems));
-                });
-
-                if (isUnlocked) {
-                    const addBtn = document.createElement('button');
-                    addBtn.type = 'button';
-                    addBtn.className = 'add-room-btn';
-                    addBtn.textContent = '+ إضافة غرفة';
-                    addBtn.addEventListener('click', openAddRoom);
-                    el.roomsTabs.appendChild(addBtn);
-                }
-
-                // شريط إدارة الغرفة المحددة
-                if (isUnlocked && activeRoomId !== 'all') {
-                    const current = state.rooms.find(r => r.id === activeRoomId);
-                    if (current) {
-                        el.roomManageLabel.textContent = 'الغرفة: ' + (current.icon || '🏠') + ' ' + current.name;
-                        el.roomManageBar.classList.remove('hidden');
-                    } else {
-                        activeRoomId = 'all';
-                        el.roomManageBar.classList.add('hidden');
-                    }
-                } else {
-                    el.roomManageBar.classList.add('hidden');
-                }
-
-                // قائمة الغرف في الإضافة السريعة
-                el.quickRoom.classList.toggle('hidden', activeRoomId !== 'all');
-                el.quickRoom.innerHTML = '';
-                state.rooms.forEach(room => {
-                    const opt = document.createElement('option');
-                    opt.value = room.id;
-                    opt.textContent = (room.icon || '🏠') + ' ' + room.name;
-                    if (activeRoomId === room.id) opt.selected = true;
-                    el.quickRoom.appendChild(opt);
-                });
-            }
-
-            function createItemRow(item) {
-                const row = document.createElement('div');
-                row.className = 'item-row' + (item.completed ? ' is-done' : '');
-
-                const main = document.createElement('div');
-                main.className = 'item-main';
-
-                const check = document.createElement('button');
-                check.type = 'button';
-                check.className = 'check-btn' + (item.completed ? ' checked' : '') + (isUnlocked ? '' : ' readonly');
-                check.textContent = item.completed ? '✓' : '';
-                if (isUnlocked) {
-                    check.title = item.completed ? 'نقل إلى المتبقي' : 'تعيين كمكتمل';
-                    check.addEventListener('click', () => {
-                        item.completed = !item.completed;
-                        saveState();
-                        render();
-                    });
-                } else {
-                    check.setAttribute('aria-disabled', 'true');
-                    check.tabIndex = -1;
-                }
-                main.appendChild(check);
-
-                const content = document.createElement('div');
-                content.className = 'item-content';
-
-                const titleRow = document.createElement('div');
-                titleRow.className = 'item-title-row';
-
-                const name = document.createElement('span');
-                name.className = 'item-name';
-                name.textContent = item.name;
-                titleRow.appendChild(name);
-
-                if (activeRoomId === 'all') {
-                    const room = state.rooms.find(r => r.id === item.roomId);
-                    if (room) {
-                        const tag = document.createElement('span');
-                        tag.className = 'room-tag';
-                        tag.textContent = (room.icon || '🏠') + ' ' + room.name;
-                        titleRow.appendChild(tag);
-                    }
-                }
-                content.appendChild(titleRow);
-
-                const noteStr = (item.note || '').trim();
-                if (noteStr) {
-                    const noteEl = document.createElement('div');
-                    noteEl.className = 'item-note';
-                    if (/^https?:\/\//i.test(noteStr)) {
-                        const link = document.createElement('a');
-                        link.href = noteStr;
-                        link.target = '_blank';
-                        link.rel = 'noopener noreferrer';
-                        link.textContent = '🔗 ' + noteStr.replace(/^https?:\/\/(www\.)?/i, '').slice(0, 48);
-                        noteEl.appendChild(link);
-                    } else {
-                        noteEl.textContent = noteStr;
-                    }
-                    content.appendChild(noteEl);
-                }
-                main.appendChild(content);
-
-                const side = document.createElement('div');
-                side.className = 'item-side';
-
-                const price = document.createElement('span');
-                price.className = 'price-pill ' + (item.completed ? 'done' : 'pending');
-                price.textContent = formatMoney(item.price);
-                side.appendChild(price);
-
-                if (isUnlocked) {
-                    const editBtn = document.createElement('button');
-                    editBtn.type = 'button';
-                    editBtn.className = 'btn-icon';
-                    editBtn.title = 'تعديل';
-                    editBtn.textContent = '✎';
-                    editBtn.addEventListener('click', () => openEditItem(item.id));
-                    side.appendChild(editBtn);
-
-                    const delBtn = document.createElement('button');
-                    delBtn.type = 'button';
-                    delBtn.className = 'btn-icon danger';
-                    delBtn.title = 'حذف';
-                    delBtn.textContent = '🗑';
-                    delBtn.addEventListener('click', () => {
-                        askConfirm('حذف الغرض', 'هل تريد حذف "' + item.name + '"؟', () => {
-                            state.items = state.items.filter(i => i.id !== item.id);
-                            saveState();
-                            render();
-                            toast('تم حذف الغرض');
-                        });
-                    });
-                    side.appendChild(delBtn);
-                }
-
-                row.appendChild(main);
-                row.appendChild(side);
-                return row;
-            }
-
-            function renderItems() {
-                el.itemsContainer.innerHTML = '';
-
-                if (state.rooms.length === 0) {
-                    const empty = document.createElement('div');
-                    empty.className = 'empty-state';
-
-                    const icon = document.createElement('div');
-                    icon.className = 'empty-icon';
-                    icon.textContent = '🏠';
-                    empty.appendChild(icon);
-
-                    const title = document.createElement('h2');
-                    title.className = 'empty-title';
-                    title.textContent = 'مرحباً بك في نواقص';
-                    empty.appendChild(title);
-
-                    const desc = document.createElement('p');
-                    desc.className = 'empty-desc';
-                    desc.textContent = isUnlocked
-                        ? 'أضف أول غرفة في منزلك لتبدأ بتنظيم احتياجاتك ومتابعة التكاليف.'
-                        : 'المنصة جاهزة ونظيفة. اضغط على زر القفل في الأعلى لإنشاء رمز PIN وإضافة أول غرفة.';
-                    empty.appendChild(desc);
-
-                    const cta = document.createElement('button');
-                    cta.type = 'button';
-                    cta.className = 'btn btn-accent';
-                    if (isUnlocked) {
-                        cta.textContent = '+ إضافة أول غرفة';
-                        cta.addEventListener('click', openAddRoom);
-                    } else {
-                        cta.textContent = state.settings.pin ? '🔒 فتح وضع التعديل' : '🔒 إعداد رمز PIN والبدء';
-                        cta.addEventListener('click', () => openPinPad(state.settings.pin ? 'unlock' : 'setup'));
-                    }
-                    empty.appendChild(cta);
-
-                    el.itemsContainer.appendChild(empty);
-                    return;
-                }
-
-                const list = activeRoomId === 'all'
-                    ? state.items
-                    : state.items.filter(i => i.roomId === activeRoomId);
-
-                if (list.length === 0) {
-                    const empty = document.createElement('div');
-                    empty.className = 'empty-state';
-                    empty.innerHTML = '<div class="empty-icon">📝</div><p class="empty-desc">' +
-                        (isUnlocked ? 'لا توجد احتياجات مضافة هنا بعد. استخدم شريط الإضافة بالأعلى.' : 'لا توجد احتياجات مضافة في هذه الغرفة بعد.') +
-                        '</p>';
-                    el.itemsContainer.appendChild(empty);
-                    return;
-                }
-
-                const pending = list.filter(i => !i.completed);
-                const completed = list.filter(i => i.completed);
-
-                if (pending.length > 0) {
-                    const box = document.createElement('div');
-                    box.className = 'group-box';
-
-                    const head = document.createElement('div');
-                    head.className = 'group-header pending-head';
-                    head.innerHTML = '<span class="group-title">⏳ المتبقي <span class="group-count">' + pending.length + '</span></span>';
-                    box.appendChild(head);
-
-                    pending.forEach(item => box.appendChild(createItemRow(item)));
-                    el.itemsContainer.appendChild(box);
-                }
-
-                if (completed.length > 0) {
-                    const box = document.createElement('div');
-                    box.className = 'group-box completed-box';
-
-                    const toggle = document.createElement('button');
-                    toggle.type = 'button';
-                    toggle.className = 'group-header completed-head';
-
-                    const title = document.createElement('span');
-                    title.className = 'group-title';
-                    title.innerHTML = '✓ المكتمل <span class="group-count">' + completed.length + '</span>';
-                    toggle.appendChild(title);
-
-                    const chev = document.createElement('span');
-                    chev.className = 'chevron' + (completedCollapsed ? ' collapsed' : '');
-                    chev.textContent = '▼';
-                    toggle.appendChild(chev);
-
-                    toggle.addEventListener('click', () => {
-                        completedCollapsed = !completedCollapsed;
-                        renderItems();
-                    });
-                    box.appendChild(toggle);
-
-                    if (!completedCollapsed) {
-                        completed.forEach(item => box.appendChild(createItemRow(item)));
-                    }
-                    el.itemsContainer.appendChild(box);
-                }
-            }
-
-            function render() {
-                renderHeader();
-                renderSummary();
-                renderRooms();
-                renderItems();
-            }
-
-            // ================= النوافذ المنبثقة للإدارة =================
-            function openAddRoom() {
-                if (!isUnlocked) return;
-                el.roomModalTitle.textContent = 'غرفة جديدة';
-                el.roomEditId.value = '';
-                el.roomNameInput.value = '';
-                el.roomIconInput.value = '🏠';
-                openModal(el.roomModal);
-                el.roomNameInput.focus();
-            }
-
-            function openRenameRoom() {
-                if (!isUnlocked || activeRoomId === 'all') return;
-                const room = state.rooms.find(r => r.id === activeRoomId);
-                if (!room) return;
-                el.roomModalTitle.textContent = 'إعادة تسمية الغرفة';
-                el.roomEditId.value = room.id;
-                el.roomNameInput.value = room.name;
-                el.roomIconInput.value = room.icon || '🏠';
-                openModal(el.roomModal);
-                el.roomNameInput.focus();
-            }
-
-            function openEditItem(id) {
-                if (!isUnlocked) return;
-                const item = state.items.find(i => i.id === id);
-                if (!item) return;
-                el.itemEditId.value = item.id;
-                el.itemEditName.value = item.name;
-                el.itemEditPrice.value = item.price || '';
-                el.itemEditNote.value = item.note || '';
-                el.itemEditRoom.innerHTML = '';
-                state.rooms.forEach(r => {
-                    const opt = document.createElement('option');
-                    opt.value = r.id;
-                    opt.textContent = (r.icon || '🏠') + ' ' + r.name;
-                    if (r.id === item.roomId) opt.selected = true;
-                    el.itemEditRoom.appendChild(opt);
-                });
-                openModal(el.itemModal);
-                el.itemEditName.focus();
-            }
-
-            function askConfirm(title, message, onConfirm) {
-                el.confirmTitle.textContent = title;
-                el.confirmText.textContent = message;
-                confirmHandler = onConfirm;
-                openModal(el.confirmModal);
-            }
-
-            function closeConfirm() {
-                confirmHandler = null;
-                closeModal(el.confirmModal);
-            }
-
-            // ================= ربط الأحداث =================
-            el.refreshBtn.addEventListener('click', () => pullFromCloud(true));
-
-            el.lockBtn.addEventListener('click', () => {
-                if (isUnlocked) {
-                    isUnlocked = false;
-                    closePinPad();
-                    render();
-                    toast('تم القفل والعودة لوضع القراءة');
-                } else {
-                    openPinPad(state.settings.pin ? 'unlock' : 'setup');
-                }
+  </div>
+
+  <!-- Pending Review Modal (Edit Mode) -->
+  <div class="modal-backdrop" id="pendingReviewModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h2>مراجعة الاقتراحات</h2>
+        <button class="close-btn" data-close="pendingReviewModal">×</button>
+      </div>
+      <div id="pendingReviewList" class="pending-list"></div>
+      <div id="pendingBulkActions" style="display: flex; gap: 8px;">
+        <button class="btn primary sm" id="acceptAllPendingBtn" style="flex: 1;">قبول الكل ✓</button>
+        <button class="btn danger sm" id="clearAllPendingBtn" style="flex: 1;">مسح الكل</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Add / Edit Item Modal -->
+  <div class="modal-backdrop" id="itemModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 id="itemModalTitle">إضافة غرض جديد</h2>
+        <button class="close-btn" data-close="itemModal">×</button>
+      </div>
+      <form id="itemForm">
+        <input type="hidden" id="editItemId" />
+        <div class="form-group">
+          <label for="itemRoomSelect">الغرفة</label>
+          <select id="itemRoomSelect" class="form-control" required></select>
+        </div>
+        <div class="form-group">
+          <label for="itemNameInput">اسم الغرض</label>
+          <input type="text" id="itemNameInput" class="form-control" placeholder="مثال: كنب زاوية" required />
+        </div>
+        <div class="form-group">
+          <label for="itemPriceInput">السعر التقديري (ر.س)</label>
+          <input type="number" id="itemPriceInput" class="form-control" min="0" step="any" placeholder="0" />
+        </div>
+        <div class="form-group">
+          <label for="itemNoteInput">ملاحظة أو رابط (اختياري)</label>
+          <input type="text" id="itemNoteInput" class="form-control" placeholder="اكتب ملاحظة أو رابط يبدأ بـ https://" />
+        </div>
+        <button type="submit" class="btn accent" style="width: 100%;">حفظ</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Manage Rooms Modal -->
+  <div class="modal-backdrop" id="roomsModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h2>إدارة الغرف</h2>
+        <button class="close-btn" data-close="roomsModal">×</button>
+      </div>
+      <form id="addRoomForm" style="display: flex; gap: 8px; margin-bottom: 14px;">
+        <input type="text" id="newRoomNameInput" class="form-control" placeholder="اسم الغرفة الجديدة" required />
+        <button type="submit" class="btn primary">إضافة</button>
+      </form>
+      <div id="roomsManageList" class="items-list"></div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="toast"></div>
+
+  <script>
+    (function () {
+      const FIREBASE_DB_URL = "https://nawaqis-app-default-rtdb.europe-west1.firebasedatabase.app/nawaqis.json";
+      const STORAGE_KEY = "nawaqis_data_v2";
+
+      let state = {
+        rooms: [],
+        items: [],
+        pending: [],
+        settings: { pin: null }
+      };
+
+      let isUnlocked = false;
+      let activeRoomId = "all";
+      let completedOpen = false;
+
+      // PIN state
+      let pinMode = "verify"; // verify | create | confirm | change_verify
+      let pinBuffer = "";
+      let firstNewPin = "";
+
+      const $ = (id) => document.getElementById(id);
+
+      function generateId(prefix) {
+        return prefix + "_" + Date.now() + "_" + Math.random().toString(36).slice(2, 7);
+      }
+
+      function showToast(msg) {
+        const el = $("toast");
+        el.textContent = msg;
+        el.classList.add("show");
+        clearTimeout(showToast._timer);
+        showToast._timer = setTimeout(() => el.classList.remove("show"), 2600);
+      }
+
+      function setSyncStatus(status, text) {
+        const badge = $("syncBadge");
+        badge.className = "sync-badge " + status;
+        $("syncText").textContent = text;
+      }
+
+      function normalizeState(raw) {
+        if (!raw || typeof raw !== "object") {
+          return { rooms: [], items: [], pending: [], settings: { pin: null } };
+        }
+        return {
+          rooms: Array.isArray(raw.rooms) ? raw.rooms : [],
+          items: Array.isArray(raw.items) ? raw.items : [],
+          pending: Array.isArray(raw.pending) ? raw.pending : [],
+          settings: raw.settings && typeof raw.settings === "object"
+            ? { pin: raw.settings.pin || null }
+            : { pin: null }
+        };
+      }
+
+      function saveLocal() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (e) {}
+      }
+
+      function loadLocal() {
+        try {
+          const cached = localStorage.getItem(STORAGE_KEY);
+          if (cached) state = normalizeState(JSON.parse(cached));
+        } catch (e) {}
+      }
+
+      async function fetchRemote() {
+        if (!FIREBASE_DB_URL) {
+          loadLocal();
+          setSyncStatus("offline", "وضع محلي");
+          render();
+          return;
+        }
+        setSyncStatus("syncing", "جاري التحديث...");
+        try {
+          const res = await fetch(FIREBASE_DB_URL, { cache: "no-store" });
+          if (!res.ok) throw new Error("HTTP " + res.status);
+          const data = await res.json();
+          if (data !== null) {
+            state = normalizeState(data);
+            saveLocal();
+          }
+          setSyncStatus("online", "متصل سحابياً");
+        } catch (e) {
+          loadLocal();
+          setSyncStatus("offline", "وضع محلي");
+        }
+        render();
+      }
+
+      async function pushRemote() {
+        saveLocal();
+        if (!FIREBASE_DB_URL) {
+          setSyncStatus("offline", "وضع محلي");
+          return;
+        }
+        setSyncStatus("syncing", "جاري المزامنة...");
+        try {
+          const res = await fetch(FIREBASE_DB_URL, {
+            method: "PUT",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(state)
+          });
+          if (!res.ok) throw new Error("HTTP " + res.status);
+          setSyncStatus("online", "متصل سحابياً");
+        } catch (e) {
+          setSyncStatus("offline", "تم الحفظ محلياً");
+          showToast("تعذر الاتصال بالسحابة، تم الحفظ محلياً");
+        }
+      }
+
+      function setupPWA() {
+        try {
+          const manifest = {
+            name: "نواقص | متطلبات المنزل",
+            short_name: "نواقص",
+            start_url: "./",
+            display: "standalone",
+            background_color: "#F5F1E9",
+            theme_color: "#2C6352",
+            dir: "rtl",
+            lang: "ar"
+          };
+          const manifestLink = document.createElement("link");
+          manifestLink.rel = "manifest";
+          manifestLink.href = "data:application/manifest+json;charset=utf-8," + encodeURIComponent(JSON.stringify(manifest));
+          document.head.appendChild(manifestLink);
+
+          const canvas = document.createElement("canvas");
+          canvas.width = 180;
+          canvas.height = 180;
+          const ctx = canvas.getContext("2d");
+          ctx.fillStyle = "#F5F1E9";
+          ctx.fillRect(0, 0, 180, 180);
+          ctx.strokeStyle = "#2C6352";
+          ctx.lineWidth = 12;
+          ctx.lineJoin = "round";
+          ctx.beginPath();
+          ctx.moveTo(90, 34);
+          ctx.lineTo(36, 80);
+          ctx.lineTo(36, 138);
+          ctx.lineTo(144, 138);
+          ctx.lineTo(144, 80);
+          ctx.closePath();
+          ctx.stroke();
+
+          ctx.strokeStyle = "#D97822";
+          ctx.lineWidth = 12;
+          ctx.lineCap = "round";
+          ctx.beginPath();
+          ctx.moveTo(68, 98);
+          ctx.lineTo(84, 114);
+          ctx.lineTo(116, 80);
+          ctx.stroke();
+
+          const appleLink = document.createElement("link");
+          appleLink.rel = "apple-touch-icon";
+          appleLink.href = canvas.toDataURL("image/png");
+          document.head.appendChild(appleLink);
+        } catch (e) {}
+      }
+
+      function escapeHtml(str) {
+        return String(str || "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#039;");
+      }
+
+      function formatNote(note) {
+        const text = String(note || "").trim();
+        if (!text) return "";
+        if (/^https?:\/\//i.test(text)) {
+          return `<a href="${escapeHtml(text)}" target="_blank" rel="noopener noreferrer">فتح الرابط ↗</a>`;
+        }
+        return escapeHtml(text).replace(/(https?:\/\/[^\s]+)/g, '<a href="$1" target="_blank" rel="noopener noreferrer">فتح الرابط ↗</a>');
+      }
+
+      function getRoomName(roomId) {
+        const r = state.rooms.find(x => x.id === roomId);
+        return r ? r.name : "غرفة غير محددة";
+      }
+
+      function openModal(id) {
+        $(id).classList.add("open");
+      }
+      function closeModal(id) {
+        $(id).classList.remove("open");
+      }
+
+      // Close modal on backdrop click or close button
+      document.querySelectorAll(".modal-backdrop").forEach(el => {
+        el.addEventListener("click", (e) => {
+          if (e.target === el) el.classList.remove("open");
+        });
+      });
+      document.querySelectorAll("[data-close]").forEach(btn => {
+        btn.addEventListener("click", () => closeModal(btn.dataset.close));
+      });
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") {
+          document.querySelectorAll(".modal-backdrop.open").forEach(m => m.classList.remove("open"));
+        }
+      });
+
+      // PIN Logic
+      function openPinModal(mode) {
+        pinMode = mode;
+        pinBuffer = "";
+        $("pinError").textContent = "";
+        if (mode === "create") {
+          firstNewPin = "";
+          $("pinModalTitle").textContent = "إنشاء رمز قفل جديد";
+          $("pinModalDesc").textContent = "اختر رمزاً من 4 أرقام لحماية وضع التعديل";
+        } else if (mode === "confirm") {
+          $("pinModalTitle").textContent = "تأكيد رمز القفل";
+          $("pinModalDesc").textContent = "أعد إدخال نفس الأرقام للتأكيد";
+        } else if (mode === "change_verify") {
+          $("pinModalTitle").textContent = "تغيير رمز القفل";
+          $("pinModalDesc").textContent = "أدخل الرمز الحالي أولاً";
+        } else {
+          $("pinModalTitle").textContent = "إدخال رمز القفل";
+          $("pinModalDesc").textContent = "أدخل رمز PIN لفتح وضع التعديل";
+        }
+        updatePinDots();
+        openModal("pinModal");
+      }
+
+      function updatePinDots() {
+        const dots = $("pinDots").querySelectorAll(".pin-dot");
+        dots.forEach((d, i) => d.classList.toggle("filled", i < pinBuffer.length));
+      }
+
+      async function handlePinComplete() {
+        if (pinMode === "create") {
+          firstNewPin = pinBuffer;
+          openPinModal("confirm");
+          return;
+        }
+        if (pinMode === "confirm") {
+          if (pinBuffer !== firstNewPin) {
+            $("pinError").textContent = "الرمزان غير متطابقين، حاول مرة أخرى";
+            pinBuffer = "";
+            updatePinDots();
+            return;
+          }
+          state.settings.pin = pinBuffer;
+          isUnlocked = true;
+          closeModal("pinModal");
+          await pushRemote();
+          showToast("تم إنشاء رمز القفل وفتح وضع التعديل");
+          render();
+          return;
+        }
+        if (pinMode === "change_verify") {
+          if (pinBuffer !== state.settings.pin) {
+            $("pinError").textContent = "الرمز الحالي غير صحيح";
+            pinBuffer = "";
+            updatePinDots();
+            return;
+          }
+          openPinModal("create");
+          return;
+        }
+        // verify
+        if (pinBuffer === state.settings.pin) {
+          isUnlocked = true;
+          closeModal("pinModal");
+          showToast("تم فتح وضع التعديل");
+          render();
+        } else {
+          $("pinError").textContent = "رمز القفل غير صحيح";
+          pinBuffer = "";
+          updatePinDots();
+        }
+      }
+
+      $("keypad").addEventListener("click", (e) => {
+        const btn = e.target.closest(".key-btn");
+        if (!btn) return;
+        const key = btn.dataset.key;
+        if (key === "clear") {
+          pinBuffer = "";
+          $("pinError").textContent = "";
+          updatePinDots();
+          return;
+        }
+        if (key === "back") {
+          pinBuffer = pinBuffer.slice(0, -1);
+          updatePinDots();
+          return;
+        }
+        if (pinBuffer.length < 4) {
+          pinBuffer += key;
+          updatePinDots();
+          if (pinBuffer.length === 4) {
+            setTimeout(handlePinComplete, 120);
+          }
+        }
+      });
+
+      $("lockBtn").addEventListener("click", () => {
+        if (isUnlocked) {
+          isUnlocked = false;
+          showToast("تم القفل والعودة لوضع القراءة");
+          render();
+        } else {
+          if (!state.settings.pin) {
+            openPinModal("create");
+          } else {
+            openPinModal("verify");
+          }
+        }
+      });
+
+      $("changePinBtn").addEventListener("click", () => openPinModal("change_verify"));
+      $("refreshBtn").addEventListener("click", fetchRemote);
+
+      // Suggest Modal Logic
+      document.querySelectorAll("[data-suggest-tab]").forEach(tab => {
+        tab.addEventListener("click", () => {
+          document.querySelectorAll("[data-suggest-tab]").forEach(t => t.classList.remove("active"));
+          tab.classList.add("active");
+          const isItem = tab.dataset.suggestTab === "item";
+          $("suggestItemForm").style.display = isItem ? "block" : "none";
+          $("suggestRoomForm").style.display = isItem ? "none" : "block";
+        });
+      });
+
+      $("suggestBtn").addEventListener("click", () => {
+        const sel = $("suggestRoomSelect");
+        sel.innerHTML = "";
+        if (state.rooms.length === 0) {
+          const opt = document.createElement("option");
+          opt.value = "";
+          opt.textContent = "لا توجد غرف حالياً — اقترح غرفة جديدة أولاً";
+          sel.appendChild(opt);
+        } else {
+          state.rooms.forEach(r => {
+            const opt = document.createElement("option");
+            opt.value = r.id;
+            opt.textContent = r.name;
+            sel.appendChild(opt);
+          });
+          if (activeRoomId !== "all") sel.value = activeRoomId;
+        }
+        $("suggestItemName").value = "";
+        $("suggestItemLink").value = "";
+        $("suggestRoomName").value = "";
+        openModal("suggestModal");
+      });
+
+      $("suggestItemForm").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const roomId = $("suggestRoomSelect").value;
+        const name = $("suggestItemName").value.trim();
+        const link = $("suggestItemLink").value.trim();
+        if (!roomId) {
+          showToast("اقترح غرفة جديدة أولاً");
+          return;
+        }
+        if (!name) return;
+        state.pending.push({
+          id: generateId("p"),
+          type: "item",
+          roomId,
+          name,
+          link,
+          createdAt: Date.now()
+        });
+        closeModal("suggestModal");
+        await pushRemote();
+        showToast("تم إرسال اقتراحك بنجاح، بانتظار المراجعة والاعتماد");
+        render();
+      });
+
+      $("suggestRoomForm").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const name = $("suggestRoomName").value.trim();
+        if (!name) return;
+        state.pending.push({
+          id: generateId("p"),
+          type: "room",
+          name,
+          createdAt: Date.now()
+        });
+        closeModal("suggestModal");
+        await pushRemote();
+        showToast("تم إرسال اقتراح الغرفة، بانتظار المراجعة والاعتماد");
+        render();
+      });
+
+      // Pending Review Logic (Edit Mode)
+      $("openPendingReviewBtn").addEventListener("click", () => {
+        renderPendingReview();
+        openModal("pendingReviewModal");
+      });
+
+      function renderPendingReview() {
+        const list = $("pendingReviewList");
+        list.innerHTML = "";
+        if (state.pending.length === 0) {
+          list.innerHTML = '<div class="empty-state" style="padding: 20px;"><h3>لا توجد اقتراحات معلّقة</h3></div>';
+          $("pendingBulkActions").style.display = "none";
+          return;
+        }
+        $("pendingBulkActions").style.display = "flex";
+        state.pending.forEach(p => {
+          const card = document.createElement("div");
+          card.className = "pending-card";
+          const isRoom = p.type === "room";
+          const linkHtml = p.link && /^https?:\/\//i.test(p.link)
+            ? `<a class="pending-link" href="${escapeHtml(p.link)}" target="_blank" rel="noopener noreferrer">رابط الشيء ↗</a>`
+            : "";
+          card.innerHTML = `
+            <div class="pending-card-top">
+              <span class="pending-type ${isRoom ? "room" : ""}">${isRoom ? "غرفة جديدة" : escapeHtml(getRoomName(p.roomId))}</span>
+            </div>
+            <div class="pending-title">${escapeHtml(p.name)}</div>
+            ${linkHtml}
+            <div class="pending-actions">
+              <button class="btn primary sm" data-accept="${p.id}" style="flex:1;">قبول ✓</button>
+              <button class="btn danger sm" data-reject="${p.id}" style="flex:1;">رفض ✕</button>
+            </div>
+          `;
+          list.appendChild(card);
+        });
+      }
+
+      async function acceptPendingItem(id) {
+        const idx = state.pending.findIndex(p => p.id === id);
+        if (idx === -1) return;
+        const p = state.pending[idx];
+        if (p.type === "room") {
+          state.rooms.push({ id: generateId("r"), name: p.name });
+        } else {
+          state.items.push({
+            id: generateId("i"),
+            roomId: p.roomId,
+            name: p.name,
+            price: 0,
+            note: p.link || "",
+            done: false
+          });
+        }
+        state.pending.splice(idx, 1);
+        await pushRemote();
+        renderPendingReview();
+        render();
+        showToast("تم القبول والإضافة للقائمة");
+      }
+
+      async function rejectPendingItem(id) {
+        state.pending = state.pending.filter(p => p.id !== id);
+        await pushRemote();
+        renderPendingReview();
+        render();
+        showToast("تم رفض الاقتراح وحذفه");
+      }
+
+      $("pendingReviewList").addEventListener("click", (e) => {
+        const acc = e.target.closest("[data-accept]");
+        const rej = e.target.closest("[data-reject]");
+        if (acc) acceptPendingItem(acc.dataset.accept);
+        if (rej) rejectPendingItem(rej.dataset.reject);
+      });
+
+      $("acceptAllPendingBtn").addEventListener("click", async () => {
+        state.pending.forEach(p => {
+          if (p.type === "room") {
+            state.rooms.push({ id: generateId("r"), name: p.name });
+          } else {
+            state.items.push({
+              id: generateId("i"),
+              roomId: p.roomId,
+              name: p.name,
+              price: 0,
+              note: p.link || "",
+              done: false
             });
+          }
+        });
+        state.pending = [];
+        await pushRemote();
+        closeModal("pendingReviewModal");
+        render();
+        showToast("تم قبول جميع الاقتراحات");
+      });
 
-            el.changePinBtn.addEventListener('click', () => {
-                if (isUnlocked) openPinPad('change-new');
-            });
+      $("clearAllPendingBtn").addEventListener("click", async () => {
+        if (!confirm("هل أنت متأكد من مسح جميع الاقتراحات؟")) return;
+        state.pending = [];
+        await pushRemote();
+        closeModal("pendingReviewModal");
+        render();
+        showToast("تم مسح جميع الاقتراحات");
+      });
 
-            el.pinPad.addEventListener('click', (e) => {
-                const btn = e.target.closest('button');
-                if (!btn) return;
-                if (btn.dataset.digit !== undefined) pushDigit(btn.dataset.digit);
-                else if (btn.dataset.action === 'clear') clearDigits();
-                else if (btn.dataset.action === 'back') popDigit();
-            });
+      // Add / Edit Item
+      $("addItemBtn").addEventListener("click", () => {
+        if (state.rooms.length === 0) {
+          showToast("أضف غرفة أولاً من زر إدارة الغرف");
+          openRoomsModal();
+          return;
+        }
+        $("editItemId").value = "";
+        $("itemModalTitle").textContent = "إضافة غرض جديد";
+        populateRoomSelect($("itemRoomSelect"), activeRoomId !== "all" ? activeRoomId : state.rooms[0].id);
+        $("itemNameInput").value = "";
+        $("itemPriceInput").value = "";
+        $("itemNoteInput").value = "";
+        openModal("itemModal");
+      });
 
-            el.closePinBtn.addEventListener('click', closePinPad);
-            el.pinModal.addEventListener('click', (e) => {
-                if (e.target === el.pinModal) closePinPad();
-            });
+      function populateRoomSelect(sel, selectedId) {
+        sel.innerHTML = "";
+        state.rooms.forEach(r => {
+          const opt = document.createElement("option");
+          opt.value = r.id;
+          opt.textContent = r.name;
+          sel.appendChild(opt);
+        });
+        if (selectedId) sel.value = selectedId;
+      }
 
-            el.renameRoomBtn.addEventListener('click', openRenameRoom);
-            el.deleteRoomBtn.addEventListener('click', () => {
-                if (!isUnlocked || activeRoomId === 'all') return;
-                const room = state.rooms.find(r => r.id === activeRoomId);
-                if (!room) return;
-                askConfirm('حذف الغرفة', 'سيتم حذف "' + room.name + '" وجميع أغراضها.', () => {
-                    state.rooms = state.rooms.filter(r => r.id !== room.id);
-                    state.items = state.items.filter(i => i.roomId !== room.id);
-                    activeRoomId = 'all';
-                    saveState();
-                    render();
-                    toast('تم حذف الغرفة');
-                });
-            });
+      $("itemForm").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const id = $("editItemId").value;
+        const roomId = $("itemRoomSelect").value;
+        const name = $("itemNameInput").value.trim();
+        const price = Number($("itemPriceInput").value) || 0;
+        const note = $("itemNoteInput").value.trim();
+        if (!name || !roomId) return;
+        if (id) {
+          const item = state.items.find(x => x.id === id);
+          if (item) {
+            item.roomId = roomId;
+            item.name = name;
+            item.price = price;
+            item.note = note;
+          }
+        } else {
+          state.items.push({
+            id: generateId("i"),
+            roomId,
+            name,
+            price,
+            note,
+            done: false
+          });
+        }
+        closeModal("itemModal");
+        await pushRemote();
+        render();
+        showToast(id ? "تم تحديث الغرض" : "تمت إضافة الغرض");
+      });
 
-            el.closeRoomBtn.addEventListener('click', () => closeModal(el.roomModal));
-            el.cancelRoomBtn.addEventListener('click', () => closeModal(el.roomModal));
-            el.roomModal.addEventListener('click', (e) => {
-                if (e.target === el.roomModal) closeModal(el.roomModal);
-            });
+      // Manage Rooms
+      function openRoomsModal() {
+        renderRoomsManage();
+        openModal("roomsModal");
+      }
+      $("manageRoomsBtn").addEventListener("click", openRoomsModal);
 
-            el.roomForm.addEventListener('submit', (e) => {
-                e.preventDefault();
-                if (!isUnlocked) return;
-                const name = el.roomNameInput.value.trim();
-                const icon = el.roomIconInput.value.trim() || '🏠';
-                if (!name) return;
-                const editId = el.roomEditId.value;
-                if (editId) {
-                    const room = state.rooms.find(r => r.id === editId);
-                    if (room) {
-                        room.name = name;
-                        room.icon = icon;
-                    }
-                    toast('تم تعديل الغرفة');
-                } else {
-                    const newRoom = { id: uid('r'), name, icon };
-                    state.rooms.push(newRoom);
-                    activeRoomId = newRoom.id;
-                    toast('تمت إضافة الغرفة');
-                }
-                saveState();
-                closeModal(el.roomModal);
-                render();
-            });
+      function renderRoomsManage() {
+        const list = $("roomsManageList");
+        list.innerHTML = "";
+        if (state.rooms.length === 0) {
+          list.innerHTML = '<div class="empty-state" style="padding: 16px;"><h3>لا توجد غرف بعد</h3></div>';
+          return;
+        }
+        state.rooms.forEach(r => {
+          const count = state.items.filter(i => i.roomId === r.id).length;
+          const row = document.createElement("div");
+          row.className = "item-card";
+          row.style.padding = "10px 12px";
+          row.innerHTML = `
+            <div>
+              <div class="item-title" style="font-size: 0.92rem;">${escapeHtml(r.name)}</div>
+              <div class="item-meta">${count} غرض</div>
+            </div>
+            <button class="btn danger sm" data-del-room="${r.id}">حذف</button>
+          `;
+          list.appendChild(row);
+        });
+      }
 
-            el.quickAddForm.addEventListener('submit', (e) => {
-                e.preventDefault();
-                if (!isUnlocked) return;
-                if (state.rooms.length === 0) {
-                    openAddRoom();
-                    return;
-                }
-                const name = el.quickName.value.trim();
-                if (!name) return;
-                const targetRoom = activeRoomId === 'all' ? el.quickRoom.value : activeRoomId;
-                state.items.unshift({
-                    id: uid('i'),
-                    roomId: targetRoom || state.rooms[0].id,
-                    name,
-                    price: parseFloat(el.quickPrice.value) || 0,
-                    note: el.quickNote.value.trim(),
-                    completed: false
-                });
-                el.quickName.value = '';
-                el.quickPrice.value = '';
-                el.quickNote.value = '';
-                saveState();
-                render();
-                toast('تمت إضافة الغرض');
-            });
+      $("addRoomForm").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const name = $("newRoomNameInput").value.trim();
+        if (!name) return;
+        state.rooms.push({ id: generateId("r"), name });
+        $("newRoomNameInput").value = "";
+        await pushRemote();
+        renderRoomsManage();
+        render();
+        showToast("تمت إضافة الغرفة");
+      });
 
-            el.closeItemBtn.addEventListener('click', () => closeModal(el.itemModal));
-            el.cancelItemBtn.addEventListener('click', () => closeModal(el.itemModal));
-            el.itemModal.addEventListener('click', (e) => {
-                if (e.target === el.itemModal) closeModal(el.itemModal);
-            });
+      $("roomsManageList").addEventListener("click", async (e) => {
+        const btn = e.target.closest("[data-del-room]");
+        if (!btn) return;
+        const rId = btn.dataset.delRoom;
+        if (!confirm("حذف الغرفة سيحذف جميع الأغراض بداخلها، هل تريد المتابعة؟")) return;
+        state.rooms = state.rooms.filter(r => r.id !== rId);
+        state.items = state.items.filter(i => i.roomId !== rId);
+        if (activeRoomId === rId) activeRoomId = "all";
+        await pushRemote();
+        renderRoomsManage();
+        render();
+        showToast("تم حذف الغرفة");
+      });
 
-            el.itemForm.addEventListener('submit', (e) => {
-                e.preventDefault();
-                if (!isUnlocked) return;
-                const item = state.items.find(i => i.id === el.itemEditId.value);
-                if (!item) return;
-                const name = el.itemEditName.value.trim();
-                if (!name) return;
-                item.name = name;
-                item.price = parseFloat(el.itemEditPrice.value) || 0;
-                item.note = el.itemEditNote.value.trim();
-                item.roomId = el.itemEditRoom.value;
-                saveState();
-                closeModal(el.itemModal);
-                render();
-                toast('تم تحديث الغرض');
-            });
+      // Export / Import JSON
+      $("exportBtn").addEventListener("click", () => {
+        const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "nawaqis-backup.json";
+        a.click();
+        URL.revokeObjectURL(url);
+      });
 
-            el.closeConfirmBtn.addEventListener('click', closeConfirm);
-            el.cancelConfirmBtn.addEventListener('click', closeConfirm);
-            el.confirmModal.addEventListener('click', (e) => {
-                if (e.target === el.confirmModal) closeConfirm();
-            });
-            el.okConfirmBtn.addEventListener('click', () => {
-                const fn = confirmHandler;
-                closeConfirm();
-                if (typeof fn === 'function') fn();
-            });
+      $("importBtn").addEventListener("click", () => $("importFileInput").click());
+      $("importFileInput").addEventListener("change", (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = async (ev) => {
+          try {
+            const parsed = JSON.parse(ev.target.result);
+            state = normalizeState(parsed);
+            await pushRemote();
+            render();
+            showToast("تم استيراد البيانات بنجاح");
+          } catch (err) {
+            showToast("ملف JSON غير صالح");
+          }
+        };
+        reader.readAsText(file);
+        e.target.value = "";
+      });
 
-            // التصدير والاستيراد JSON
-            el.exportBtn.addEventListener('click', () => {
-                if (!isUnlocked) return;
-                try {
-                    const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
-                    const url = URL.createObjectURL(blob);
-                    const a = document.createElement('a');
-                    a.href = url;
-                    a.download = 'nawaqis-backup-' + new Date().toISOString().slice(0, 10) + '.json';
-                    document.body.appendChild(a);
-                    a.click();
-                    document.body.removeChild(a);
-                    URL.revokeObjectURL(url);
-                    toast('تم تصدير النسخة الاحتياطية');
-                } catch (e) {
-                    toast('تعذر تصدير الملف');
-                }
-            });
+      // Completed Collapse Toggle
+      $("completedToggleBtn").addEventListener("click", () => {
+        completedOpen = !completedOpen;
+        $("completedToggleBtn").classList.toggle("open", completedOpen);
+        $("completedList").classList.toggle("open", completedOpen);
+      });
 
-            el.importFile.addEventListener('change', (e) => {
-                if (!isUnlocked) return;
-                const file = e.target.files && e.target.files[0];
-                if (!file) return;
-                const reader = new FileReader();
-                reader.onload = (ev) => {
-                    try {
-                        const data = JSON.parse(String(ev.target.result || ''));
-                        if (data && Array.isArray(data.rooms) && Array.isArray(data.items)) {
-                            const importedPin = data.settings && typeof data.settings.pin === 'string' && /^\d{4}$/.test(data.settings.pin)
-                                ? data.settings.pin
-                                : state.settings.pin;
-                            state = {
-                                rooms: data.rooms,
-                                items: data.items,
-                                settings: { pin: importedPin }
-                            };
-                            activeRoomId = 'all';
-                            saveState();
-                            render();
-                            toast('تم استيراد النسخة الاحتياطية');
-                        } else {
-                            toast('صيغة الملف غير صالحة');
-                        }
-                    } catch (err) {
-                        toast('تعذر قراءة الملف');
-                    }
-                };
-                reader.readAsText(file);
-                e.target.value = '';
-            });
+      // Render UI
+      function render() {
+        // Lock button & Edit toolbar
+        const lockBtn = $("lockBtn");
+        lockBtn.textContent = isUnlocked ? "🔓 وضع التعديل" : "🔒 وضع القراءة";
+        lockBtn.classList.toggle("unlocked", isUnlocked);
+        $("editToolbar").style.display = isUnlocked ? "flex" : "none";
 
-            // دعم لوحة المفاتيح للوحة PIN وإغلاق النوافذ
-            document.addEventListener('keydown', (e) => {
-                if (isModalOpen(el.pinModal)) {
-                    if (e.key >= '0' && e.key <= '9') {
-                        e.preventDefault();
-                        pushDigit(e.key);
-                    } else if (e.key === 'Backspace') {
-                        e.preventDefault();
-                        popDigit();
-                    } else if (e.key === 'Escape') {
-                        closePinPad();
-                    }
-                    return;
-                }
-                if (e.key === 'Escape') {
-                    closeModal(el.roomModal);
-                    closeModal(el.itemModal);
-                    closeConfirm();
-                }
-            });
+        // Pending banner (only in Edit Mode)
+        const pendingBanner = $("pendingBanner");
+        if (isUnlocked && state.pending.length > 0) {
+          pendingBanner.classList.add("show");
+          $("pendingBannerCount").textContent = state.pending.length;
+        } else {
+          pendingBanner.classList.remove("show");
+        }
 
-            // ================= التشغيل =================
-            document.addEventListener('DOMContentLoaded', () => {
-                generateAppleTouchIcon();
-                pullFromCloud(false);
-            });
-        })();
-    </script>
+        // Room Tabs
+        const tabsWrap = $("roomTabs");
+        tabsWrap.innerHTML = "";
+        const allItems = state.items;
+        const allDone = allItems.filter(i => i.done).length;
+        const allPct = allItems.length ? Math.round((allDone / allItems.length) * 100) : 0;
+
+        const allTab = document.createElement("button");
+        allTab.className = "room-tab" + (activeRoomId === "all" ? " active" : "");
+        allTab.innerHTML = `
+          <div class="room-tab-top">
+            <span>الكل</span>
+            <span class="room-tab-count num">${allDone}/${allItems.length}</span>
+          </div>
+          <div class="mini-bar"><div class="mini-bar-fill" style="width:${allPct}%"></div></div>
+        `;
+        allTab.addEventListener("click", () => { activeRoomId = "all"; render(); });
+        tabsWrap.appendChild(allTab);
+
+        state.rooms.forEach(r => {
+          const rItems = state.items.filter(i => i.roomId === r.id);
+          const rDone = rItems.filter(i => i.done).length;
+          const rPct = rItems.length ? Math.round((rDone / rItems.length) * 100) : 0;
+          const tab = document.createElement("button");
+          tab.className = "room-tab" + (activeRoomId === r.id ? " active" : "");
+          tab.innerHTML = `
+            <div class="room-tab-top">
+              <span>${escapeHtml(r.name)}</span>
+              <span class="room-tab-count num">${rDone}/${rItems.length}</span>
+            </div>
+            <div class="mini-bar"><div class="mini-bar-fill" style="width:${rPct}%"></div></div>
+          `;
+          tab.addEventListener("click", () => { activeRoomId = r.id; render(); });
+          tabsWrap.appendChild(tab);
+        });
+
+        // Filter items
+        const filtered = activeRoomId === "all"
+          ? state.items
+          : state.items.filter(i => i.roomId === activeRoomId);
+        const remaining = filtered.filter(i => !i.done);
+        const done = filtered.filter(i => i.done);
+
+        // Stats
+        const total = filtered.length;
+        const pct = total ? Math.round((done.length / total) * 100) : 0;
+        const cost = filtered.reduce((sum, i) => sum + (Number(i.price) || 0), 0);
+        $("statPercent").textContent = pct + "%";
+        $("statRatio").textContent = `${done.length} من ${total} مكتمل`;
+        $("statCost").textContent = cost.toLocaleString("en-US") + " ر.س";
+        $("statRemaining").textContent = remaining.length;
+        $("statDone").textContent = done.length;
+        const circumference = 201.06;
+        $("progressRingFill").style.strokeDashoffset = circumference - (circumference * pct / 100);
+
+        $("remainingCountPill").textContent = remaining.length;
+        $("completedCountPill").textContent = done.length;
+
+        // Render Remaining
+        const remList = $("remainingList");
+        remList.innerHTML = "";
+        if (state.rooms.length === 0) {
+          remList.innerHTML = `
+            <div class="empty-state">
+              <div class="empty-icon">🏠</div>
+              <h3>ابدأ بتجهيز قائمة نواقص المنزل</h3>
+              <p>${isUnlocked ? "أضف الغرفة الأولى لتبدأ في تسجيل الاحتياجات." : "يمكنك اقتراح غرفة جديدة أو انتظار إضافة الغرف."}</p>
+            </div>
+          `;
+        } else if (remaining.length === 0) {
+          remList.innerHTML = `
+            <div class="empty-state">
+              <div class="empty-icon">✨</div>
+              <h3>لا توجد أغراض متبقية هنا</h3>
+              <p>${isUnlocked ? "اضغط على «+ إضافة غرض» لإضافة احتياج جديد." : "يمكنك الضغط على «+ اقتراح إضافة» لاقتراح غرض."}</p>
+            </div>
+          `;
+        } else {
+          remaining.forEach(item => remList.appendChild(createItemCard(item)));
+        }
+
+        // Render Completed
+        const compBtn = $("completedToggleBtn");
+        const compList = $("completedList");
+        compList.innerHTML = "";
+        if (done.length > 0) {
+          compBtn.style.display = "flex";
+          compBtn.classList.toggle("open", completedOpen);
+          compList.classList.toggle("open", completedOpen);
+          done.forEach(item => compList.appendChild(createItemCard(item)));
+        } else {
+          compBtn.style.display = "none";
+          compList.classList.remove("open");
+        }
+      }
+
+      function createItemCard(item) {
+        const card = document.createElement("div");
+        card.className = "item-card" + (item.done ? " completed" : "");
+        const priceHtml = Number(item.price) > 0
+          ? `<span class="meta-price num">${Number(item.price).toLocaleString("en-US")} ر.س</span>`
+          : "";
+        const noteHtml = item.note
+          ? `<div class="item-note">${formatNote(item.note)}</div>`
+          : "";
+        const actionsHtml = isUnlocked
+          ? `<div class="item-actions">
+               <button class="btn sm" data-edit="${item.id}">تعديل</button>
+               <button class="btn danger sm" data-del="${item.id}">حذف</button>
+             </div>`
+          : "";
+
+        card.innerHTML = `
+          <div class="item-main">
+            <button class="check-btn ${item.done ? "checked" : ""}" data-toggle="${item.id}" ${isUnlocked ? "" : "disabled"}>✓</button>
+            <div class="item-info">
+              <div class="item-title">${escapeHtml(item.name)}</div>
+              <div class="item-meta">
+                <span class="meta-tag">${escapeHtml(getRoomName(item.roomId))}</span>
+                ${priceHtml}
+              </div>
+              ${noteHtml}
+            </div>
+          </div>
+          ${actionsHtml}
+        `;
+        return card;
+      }
+
+      // Item actions delegation
+      document.addEventListener("click", async (e) => {
+        if (!isUnlocked) return;
+        const toggleBtn = e.target.closest("[data-toggle]");
+        if (toggleBtn) {
+          const item = state.items.find(i => i.id === toggleBtn.dataset.toggle);
+          if (item) {
+            item.done = !item.done;
+            await pushRemote();
+            render();
+          }
+          return;
+        }
+        const editBtn = e.target.closest("[data-edit]");
+        if (editBtn) {
+          const item = state.items.find(i => i.id === editBtn.dataset.edit);
+          if (item) {
+            $("editItemId").value = item.id;
+            $("itemModalTitle").textContent = "تعديل الغرض";
+            populateRoomSelect($("itemRoomSelect"), item.roomId);
+            $("itemNameInput").value = item.name;
+            $("itemPriceInput").value = item.price || "";
+            $("itemNoteInput").value = item.note || "";
+            openModal("itemModal");
+          }
+          return;
+        }
+        const delBtn = e.target.closest("[data-del]");
+        if (delBtn) {
+          if (!confirm("هل تريد حذف هذا الغرض؟")) return;
+          state.items = state.items.filter(i => i.id !== delBtn.dataset.del);
+          await pushRemote();
+          render();
+          showToast("تم حذف الغرض");
+        }
+      });
+
+      setupPWA();
+      fetchRemote();
+    })();
+  </script>
 </body>
 </html>
