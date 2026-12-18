@@ -1,0 +1,2430 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>نواقص | منصة تنظيم وإكمال متطلبات المنزل</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800;900&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+    <style>
+        /* ============ متغيرات الهوية البصرية لموقع «نواقص» ============ */
+        :root {
+            --bg: #F5F1E9;
+            --surface: #FFFFFF;
+            --surface-soft: #FCFBF8;
+            --border: #E6DFD3;
+            --border-strong: #D3C6B2;
+            --text: #1B2922;
+            --muted: #627068;
+
+            --primary: #2C6352;       /* أخضر منزلي دافئ */
+            --primary-dark: #214C3F;
+            --primary-soft: #EAF2EE;
+
+            --accent: #D97822;        /* برتقالي دافئ */
+            --accent-dark: #BC6519;
+            --accent-soft: #FDF3E8;
+            --accent-border: #F2CFA8;
+
+            --wood: #9A633C;          /* بني خشبي */
+            --wood-soft: #F7F1EB;
+
+            --success: #658A6E;       /* أخضر طبيعي */
+            --success-soft: #EEF4EF;
+            --success-border: #C4D6C8;
+
+            --danger: #B9382C;
+            --danger-soft: #FCECEB;
+            --danger-border: #F0C2BE;
+
+            --radius: 18px;
+            --radius-md: 14px;
+            --radius-sm: 10px;
+            --shadow-sm: 0 2px 10px rgba(27, 41, 34, 0.045);
+            --shadow-md: 0 12px 26px rgba(44, 99, 82, 0.14);
+            --shadow-lg: 0 24px 48px rgba(27, 41, 34, 0.22);
+        }
+
+        /* ============ إعدادات عامة ============ */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html, body {
+            font-family: 'Tajawal', system-ui, -apple-system, 'Segoe UI', sans-serif;
+            background-color: var(--bg);
+            background-image: radial-gradient(ellipse 80% 280px at 50% -40px, rgba(44, 99, 82, 0.08), transparent 75%);
+            background-repeat: no-repeat;
+            color: var(--text);
+            line-height: 1.5;
+            min-height: 100vh;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        h1, h2, h3, .font-cairo {
+            font-family: 'Cairo', 'Tajawal', sans-serif;
+        }
+
+        button, input, select {
+            font-family: inherit;
+            font-size: inherit;
+            color: inherit;
+        }
+
+        button {
+            cursor: pointer;
+            border: none;
+            background: transparent;
+        }
+
+        button:focus-visible, input:focus-visible, select:focus-visible {
+            outline: 2px solid var(--accent);
+            outline-offset: 2px;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        /* ============ شريط تنبيه وضع التعديل العلوي ============ */
+        .edit-banner {
+            background: var(--accent);
+            color: #FFFFFF;
+            font-family: 'Cairo', 'Tajawal', sans-serif;
+            font-size: 13px;
+            font-weight: 700;
+            text-align: center;
+            padding: 7px 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            flex-wrap: wrap;
+            box-shadow: 0 2px 8px rgba(217, 120, 34, 0.25);
+        }
+
+        .banner-lock-btn {
+            background: rgba(255, 255, 255, 0.22);
+            border: 1px solid rgba(255, 255, 255, 0.45);
+            color: #FFFFFF;
+            padding: 2px 10px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .banner-lock-btn:hover {
+            background: rgba(255, 255, 255, 0.34);
+        }
+
+        /* ============ الحاوية الوسطية (max-width: 880px) ============ */
+        .app {
+            max-width: 880px;
+            margin: 0 auto;
+            padding: 18px 14px 54px;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        /* ============ الشريط العلوي العائم (Glass Effect) ============ */
+        .topbar {
+            position: sticky;
+            top: 12px;
+            z-index: 50;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            flex-wrap: wrap;
+            padding: 11px 16px;
+            background: rgba(255, 255, 255, 0.88);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow-sm);
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 11px;
+        }
+
+        .brand-logo {
+            width: 46px;
+            height: 46px;
+            border-radius: 13px;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 10px rgba(44, 99, 82, 0.08);
+            flex-shrink: 0;
+        }
+
+        .brand-title {
+            font-size: 23px;
+            font-weight: 900;
+            color: var(--primary);
+            line-height: 1.1;
+        }
+
+        .brand-sub {
+            font-size: 12px;
+            color: var(--muted);
+            font-weight: 500;
+            margin-top: 2px;
+        }
+
+        .topbar-actions {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        /* مؤشر حالة الاتصال السحابي */
+        .sync-group {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .sync-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 5px 11px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 700;
+            background: var(--bg);
+            border: 1px solid var(--border);
+            color: var(--muted);
+            white-space: nowrap;
+        }
+
+        .sync-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--wood);
+            flex-shrink: 0;
+        }
+
+        .sync-pill.online {
+            background: var(--success-soft);
+            border-color: var(--success-border);
+            color: var(--primary);
+        }
+
+        .sync-pill.online .sync-dot {
+            background: #22C55E;
+            box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.18);
+        }
+
+        .sync-pill.syncing {
+            background: var(--accent-soft);
+            border-color: var(--accent-border);
+            color: var(--accent-dark);
+        }
+
+        .sync-pill.syncing .sync-dot {
+            background: var(--accent);
+            animation: pulseDot 0.9s infinite ease-in-out;
+        }
+
+        .sync-pill.offline {
+            background: var(--danger-soft);
+            border-color: var(--danger-border);
+            color: var(--danger);
+        }
+
+        .sync-pill.offline .sync-dot {
+            background: var(--danger);
+        }
+
+        @keyframes pulseDot {
+            0%, 100% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(0.65); opacity: 0.5; }
+        }
+
+        .refresh-btn {
+            width: 32px;
+            height: 32px;
+            border-radius: 999px;
+            border: 1px solid var(--border);
+            background: var(--surface);
+            color: var(--primary);
+            font-size: 15px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            transition: background-color 0.15s ease, border-color 0.15s ease;
+        }
+
+        .refresh-btn:hover {
+            background: var(--primary-soft);
+            border-color: var(--primary);
+        }
+
+        .refresh-btn.spinning {
+            animation: spin 0.8s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* ============ الأزرار ============ */
+        .btn {
+            font-family: 'Cairo', 'Tajawal', sans-serif;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            padding: 7px 14px;
+            border-radius: var(--radius-sm);
+            font-size: 13px;
+            font-weight: 700;
+            border: 1px solid var(--border);
+            background: var(--surface);
+            color: var(--text);
+            transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
+        }
+
+        .btn:hover {
+            border-color: var(--wood);
+            background: var(--surface-soft);
+        }
+
+        .btn:active {
+            transform: scale(0.98);
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            border-color: var(--primary);
+            color: #FFFFFF;
+            box-shadow: 0 4px 12px rgba(44, 99, 82, 0.2);
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-dark);
+            border-color: var(--primary-dark);
+        }
+
+        .btn-accent {
+            background: var(--accent);
+            border-color: var(--accent);
+            color: #FFFFFF;
+            box-shadow: 0 4px 12px rgba(217, 120, 34, 0.25);
+        }
+
+        .btn-accent:hover {
+            background: var(--accent-dark);
+            border-color: var(--accent-dark);
+        }
+
+        .btn-danger {
+            background: var(--danger-soft);
+            border-color: var(--danger-border);
+            color: var(--danger);
+        }
+
+        .btn-danger:hover {
+            background: #F9D8D5;
+        }
+
+        .btn-sm {
+            padding: 6px 11px;
+            font-size: 12px;
+            border-radius: 9px;
+        }
+
+        .btn-icon {
+            width: 32px;
+            height: 32px;
+            border-radius: 9px;
+            color: var(--muted);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            transition: background-color 0.15s ease, color 0.15s ease;
+        }
+
+        .btn-icon:hover {
+            background: var(--wood-soft);
+            color: var(--text);
+        }
+
+        .btn-icon.danger:hover {
+            background: var(--danger-soft);
+            color: var(--danger);
+        }
+
+        /* ============ شبكة بطاقات الملخص (Bento Grid) ============ */
+        .bento-grid {
+            display: grid;
+            grid-template-columns: 1.6fr 1fr;
+            gap: 12px;
+        }
+
+        .bento-hero {
+            background: linear-gradient(135deg, var(--primary) 0%, #377863 100%);
+            color: #FFFFFF;
+            border-radius: var(--radius);
+            padding: 20px 22px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            box-shadow: var(--shadow-md);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .bento-hero::after {
+            content: '';
+            position: absolute;
+            width: 170px;
+            height: 170px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.06);
+            left: -50px;
+            bottom: -70px;
+            pointer-events: none;
+        }
+
+        .hero-info {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            z-index: 1;
+        }
+
+        .hero-label {
+            font-size: 13px;
+            color: rgba(255, 255, 255, 0.85);
+            font-weight: 500;
+        }
+
+        .hero-amount {
+            font-family: 'Cairo', 'Tajawal', sans-serif;
+            font-size: 30px;
+            font-weight: 800;
+            line-height: 1.15;
+        }
+
+        .hero-chips {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-top: 6px;
+        }
+
+        .hero-chip {
+            padding: 3px 10px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.14);
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        /* حلقة التقدم الدائرية SVG */
+        .ring-wrap {
+            position: relative;
+            width: 102px;
+            height: 102px;
+            flex-shrink: 0;
+            z-index: 1;
+        }
+
+        .ring-svg {
+            width: 102px;
+            height: 102px;
+            transform: rotate(-90deg);
+        }
+
+        .ring-track {
+            fill: none;
+            stroke: rgba(255, 255, 255, 0.22);
+            stroke-width: 9;
+        }
+
+        .ring-progress {
+            fill: none;
+            stroke: var(--accent);
+            stroke-width: 9;
+            stroke-linecap: round;
+            transition: stroke-dashoffset 0.35s ease;
+        }
+
+        .ring-center {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .ring-pct {
+            font-family: 'Cairo', 'Tajawal', sans-serif;
+            font-size: 20px;
+            font-weight: 800;
+            line-height: 1;
+        }
+
+        .ring-sub {
+            font-size: 11px;
+            color: rgba(255, 255, 255, 0.85);
+            margin-top: 2px;
+        }
+
+        .bento-side {
+            display: grid;
+            grid-template-rows: 1fr 1fr;
+            gap: 10px;
+        }
+
+        .stat-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 13px 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .stat-card.done { border-right: 4px solid var(--success); }
+        .stat-card.pending { border-right: 4px solid var(--accent); }
+
+        .stat-label {
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--muted);
+        }
+
+        .stat-value {
+            font-family: 'Cairo', 'Tajawal', sans-serif;
+            font-size: 23px;
+            font-weight: 800;
+            line-height: 1.1;
+            display: block;
+        }
+
+        .stat-card.done .stat-value { color: var(--primary); }
+        .stat-card.pending .stat-value { color: var(--accent); }
+
+        .stat-sub {
+            font-size: 11.5px;
+            color: var(--wood);
+            font-weight: 500;
+        }
+
+        .stat-icon {
+            width: 38px;
+            height: 38px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 17px;
+            font-weight: 800;
+        }
+
+        .stat-card.done .stat-icon {
+            background: var(--success-soft);
+            color: var(--success);
+        }
+
+        .stat-card.pending .stat-icon {
+            background: var(--accent-soft);
+            color: var(--accent);
+        }
+
+        /* ============ تبويبات الغرف الكبسولية ============ */
+        .tabs-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            overflow-x: auto;
+            padding: 2px 2px 6px;
+            scrollbar-width: none;
+        }
+
+        .tabs-row::-webkit-scrollbar {
+            display: none;
+        }
+
+        .room-tab {
+            position: relative;
+            flex-shrink: 0;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 8px 14px 11px;
+            border-radius: 999px;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            color: var(--muted);
+            font-size: 13px;
+            font-weight: 700;
+            box-shadow: var(--shadow-sm);
+            overflow: hidden;
+            transition: border-color 0.15s ease, color 0.15s ease, background-color 0.15s ease;
+        }
+
+        .room-tab:hover {
+            border-color: var(--wood);
+            color: var(--text);
+        }
+
+        .room-tab.active {
+            background: var(--primary);
+            border-color: var(--primary);
+            color: #FFFFFF;
+            box-shadow: 0 5px 14px rgba(44, 99, 82, 0.22);
+        }
+
+        .tab-count {
+            font-family: 'Cairo', 'Tajawal', sans-serif;
+            font-size: 11px;
+            font-weight: 700;
+            padding: 1px 7px;
+            border-radius: 999px;
+            background: var(--bg);
+            color: var(--wood);
+        }
+
+        .room-tab.active .tab-count {
+            background: rgba(255, 255, 255, 0.2);
+            color: #FFFFFF;
+        }
+
+        .tab-progress {
+            position: absolute;
+            right: 12px;
+            left: 12px;
+            bottom: 4px;
+            height: 3px;
+            background: var(--border);
+            border-radius: 999px;
+            overflow: hidden;
+        }
+
+        .room-tab.active .tab-progress {
+            background: rgba(255, 255, 255, 0.26);
+        }
+
+        .tab-progress-fill {
+            height: 100%;
+            width: 0%;
+            background: var(--success);
+            border-radius: 999px;
+            transition: width 0.25s ease;
+        }
+
+        .room-tab.active .tab-progress-fill {
+            background: var(--accent);
+        }
+
+        .add-room-btn {
+            flex-shrink: 0;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 8px 14px;
+            border-radius: 999px;
+            border: 1.5px dashed var(--accent);
+            background: var(--accent-soft);
+            color: var(--accent-dark);
+            font-family: 'Cairo', 'Tajawal', sans-serif;
+            font-size: 12.5px;
+            font-weight: 700;
+        }
+
+        .add-room-btn:hover {
+            background: #FBE6CE;
+        }
+
+        /* شريط إدارة الغرفة المحددة */
+        .room-manage {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            flex-wrap: wrap;
+            padding: 8px 14px;
+            background: var(--wood-soft);
+            border: 1px dashed var(--wood);
+            border-radius: var(--radius-md);
+            font-size: 13px;
+            color: var(--wood);
+            font-weight: 700;
+        }
+
+        .room-manage-actions {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        /* ============ نموذج الإضافة السريعة ============ */
+        .quick-add {
+            background: var(--surface);
+            border: 1.5px solid var(--accent-border);
+            border-radius: var(--radius);
+            padding: 13px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .quick-row {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .input, .select {
+            padding: 9px 12px;
+            border-radius: var(--radius-sm);
+            border: 1px solid var(--border);
+            background: var(--surface-soft);
+            color: var(--text);
+            font-size: 13px;
+            outline: none;
+            transition: border-color 0.15s ease, background-color 0.15s ease;
+        }
+
+        .input:focus, .select:focus {
+            background: #FFFFFF;
+            border-color: var(--accent);
+        }
+
+        .flex-1 { flex: 1 1 190px; }
+        .w-price { width: 118px; }
+        .w-select { min-width: 120px; }
+
+        /* ============ قائمة الأغراض (المتبقي / المكتمل) ============ */
+        .items-section {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .group-box {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow-sm);
+            overflow: hidden;
+        }
+
+        .group-box.completed-box {
+            background: var(--surface-soft);
+            opacity: 0.92;
+        }
+
+        .group-header {
+            width: 100%;
+            padding: 10px 15px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-family: 'Cairo', 'Tajawal', sans-serif;
+            font-size: 13px;
+            font-weight: 800;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .group-header.pending-head {
+            background: var(--accent-soft);
+            color: var(--accent-dark);
+        }
+
+        .group-header.completed-head {
+            background: var(--success-soft);
+            color: var(--primary);
+            cursor: pointer;
+        }
+
+        .group-header.completed-head:hover {
+            background: #DFEDE2;
+        }
+
+        .group-title {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .group-count {
+            font-size: 11px;
+            font-weight: 800;
+            padding: 1px 8px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.85);
+        }
+
+        .chevron {
+            font-size: 11px;
+            transition: transform 0.2s ease;
+        }
+
+        .chevron.collapsed {
+            transform: rotate(90deg);
+        }
+
+        .item-row {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 12px 15px;
+            border-bottom: 1px solid #EFEAE0;
+        }
+
+        .item-row:last-child {
+            border-bottom: none;
+        }
+
+        .item-main {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            min-width: 0;
+            flex: 1;
+        }
+
+        .check-btn {
+            width: 23px;
+            height: 23px;
+            margin-top: 2px;
+            border-radius: 7px;
+            border: 2px solid var(--border-strong);
+            background: #FFFFFF;
+            color: #FFFFFF;
+            font-size: 13px;
+            font-weight: 800;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .check-btn.checked {
+            background: var(--success);
+            border-color: var(--success);
+        }
+
+        .check-btn.readonly {
+            cursor: default;
+            opacity: 0.85;
+        }
+
+        .check-btn:not(.readonly):hover {
+            border-color: var(--accent);
+        }
+
+        .item-content {
+            display: flex;
+            flex-direction: column;
+            gap: 3px;
+            min-width: 0;
+        }
+
+        .item-title-row {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            flex-wrap: wrap;
+        }
+
+        .item-name {
+            font-size: 14.5px;
+            font-weight: 700;
+            color: var(--text);
+            word-break: break-word;
+        }
+
+        .item-row.is-done .item-name {
+            text-decoration: line-through;
+            color: var(--muted);
+        }
+
+        .room-tag {
+            font-size: 11px;
+            font-weight: 700;
+            padding: 1px 8px;
+            border-radius: 999px;
+            background: var(--wood-soft);
+            color: var(--wood);
+            border: 1px solid var(--border);
+        }
+
+        .item-note {
+            font-size: 12.5px;
+            color: var(--muted);
+            word-break: break-word;
+        }
+
+        .item-note a {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            color: var(--primary);
+            font-weight: 700;
+            text-decoration: none;
+        }
+
+        .item-note a:hover {
+            color: var(--accent);
+            text-decoration: underline;
+        }
+
+        .item-side {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            flex-shrink: 0;
+        }
+
+        .price-pill {
+            font-family: 'Cairo', 'Tajawal', sans-serif;
+            font-size: 12px;
+            font-weight: 800;
+            padding: 4px 10px;
+            border-radius: 999px;
+            white-space: nowrap;
+        }
+
+        .price-pill.pending {
+            background: var(--accent-soft);
+            color: var(--accent-dark);
+            border: 1px solid var(--accent-border);
+        }
+
+        .price-pill.done {
+            background: var(--success-soft);
+            color: var(--primary);
+            border: 1px solid var(--success-border);
+        }
+
+        /* ============ الحالة الفارغة الترحيبية ============ */
+        .empty-state {
+            background: var(--surface);
+            border: 1.5px dashed var(--border-strong);
+            border-radius: var(--radius);
+            padding: 38px 20px;
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .empty-icon {
+            width: 58px;
+            height: 58px;
+            border-radius: 18px;
+            background: var(--primary-soft);
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 26px;
+        }
+
+        .empty-title {
+            font-family: 'Cairo', 'Tajawal', sans-serif;
+            font-size: 18px;
+            font-weight: 800;
+            color: var(--primary);
+        }
+
+        .empty-desc {
+            font-size: 13.5px;
+            color: var(--muted);
+            max-width: 430px;
+        }
+
+        /* ============ أدوات التذييل (وضع التعديل فقط) ============ */
+        .footer-tools {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            flex-wrap: wrap;
+            padding-top: 6px;
+        }
+
+        /* ============ النوافذ المنبثقة (Modals) ============ */
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 1000;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+            background: rgba(27, 41, 34, 0.48);
+            backdrop-filter: blur(4px);
+            -webkit-backdrop-filter: blur(4px);
+        }
+
+        .modal-overlay.open {
+            display: flex;
+        }
+
+        .modal-card {
+            width: 100%;
+            max-width: 360px;
+            background: var(--surface-soft);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            box-shadow: var(--shadow-lg);
+            overflow: hidden;
+        }
+
+        .modal-header {
+            padding: 14px 18px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: var(--surface);
+        }
+
+        .modal-title {
+            font-size: 16px;
+            font-weight: 800;
+            color: var(--primary);
+        }
+
+        .modal-body {
+            padding: 18px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .field {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .field label {
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--muted);
+        }
+
+        .field-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+
+        .modal-footer {
+            display: flex;
+            justify-content: flex-end;
+            gap: 8px;
+            padding-top: 4px;
+        }
+
+        /* ============ لوحة أرقام PIN (3×4) ============ */
+        .pin-card {
+            max-width: 304px;
+        }
+
+        .pin-subtitle {
+            text-align: center;
+            font-size: 13px;
+            color: var(--muted);
+        }
+
+        .pin-dots {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 14px;
+            padding: 6px 0;
+            direction: ltr;
+        }
+
+        .pin-dot {
+            width: 15px;
+            height: 15px;
+            border-radius: 50%;
+            border: 2px solid var(--border-strong);
+            background: transparent;
+            transition: background-color 0.12s ease, border-color 0.12s ease, transform 0.12s ease;
+        }
+
+        .pin-dot.filled {
+            background: var(--primary);
+            border-color: var(--primary);
+            transform: scale(1.12);
+        }
+
+        .pin-dot.error {
+            background: var(--danger);
+            border-color: var(--danger);
+        }
+
+        .pin-dot.success {
+            background: var(--success);
+            border-color: var(--success);
+        }
+
+        .pin-msg {
+            min-height: 18px;
+            text-align: center;
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--wood);
+        }
+
+        .pin-msg.error {
+            color: var(--danger);
+        }
+
+        .pin-pad {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+            direction: ltr;
+            user-select: none;
+        }
+
+        .pin-key {
+            font-family: 'Cairo', 'Tajawal', sans-serif;
+            height: 54px;
+            border-radius: 13px;
+            border: 1px solid var(--border);
+            background: var(--surface);
+            font-size: 20px;
+            font-weight: 700;
+            color: var(--text);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background-color 0.1s ease, border-color 0.1s ease;
+        }
+
+        .pin-key:hover {
+            background: var(--bg);
+            border-color: var(--wood);
+        }
+
+        .pin-key:active {
+            background: var(--primary-soft);
+            border-color: var(--primary);
+        }
+
+        .pin-key.action-clear {
+            background: var(--danger-soft);
+            border-color: var(--danger-border);
+            color: var(--danger);
+            font-size: 15px;
+        }
+
+        .pin-key.action-back {
+            background: var(--wood-soft);
+            font-size: 18px;
+            color: var(--wood);
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-7px); }
+            40%, 80% { transform: translateX(7px); }
+        }
+
+        .shake {
+            animation: shake 0.3s ease-in-out;
+        }
+
+        /* ============ إشعار Toast ============ */
+        .toast {
+            position: fixed;
+            bottom: 22px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 1200;
+            background: var(--primary);
+            color: #FFFFFF;
+            padding: 10px 18px;
+            border-radius: 12px;
+            font-family: 'Cairo', 'Tajawal', sans-serif;
+            font-size: 13px;
+            font-weight: 700;
+            box-shadow: var(--shadow-lg);
+            display: none;
+            pointer-events: none;
+        }
+
+        .toast.show {
+            display: block;
+        }
+
+        /* ============ التجاوب مع الجوال ============ */
+        @media (max-width: 700px) {
+            .bento-grid {
+                grid-template-columns: 1fr;
+            }
+            .bento-side {
+                grid-template-columns: 1fr 1fr;
+                grid-template-rows: auto;
+            }
+            .hero-amount {
+                font-size: 25px;
+            }
+        }
+
+        @media (max-width: 500px) {
+            .app { padding: 12px 10px 44px; }
+            .bento-hero { padding: 16px; }
+            .ring-wrap, .ring-svg { width: 88px; height: 88px; }
+            .ring-pct { font-size: 18px; }
+            .w-price { flex: 1 1 100px; width: auto; }
+            .w-select { flex: 1 1 110px; }
+            .stat-value { font-size: 20px; }
+        }
+    </style>
+</head>
+<body>
+    <!-- شريط تنبيه علوي يظهر فقط عند فتح وضع التعديل -->
+    <div id="editBanner" class="edit-banner hidden">
+        <span>🔓 وضع التعديل مفتوح — جميع التغييرات تُزامن سحابياً تلقائياً</span>
+        <button type="button" id="bannerLockBtn" class="banner-lock-btn">قفل الصفحة</button>
+    </div>
+
+    <main class="app">
+        <!-- 1. الشريط العلوي العائم -->
+        <header class="topbar">
+            <div class="brand">
+                <div class="brand-logo" aria-hidden="true">
+                    <!-- شعار نواقص: إطار منزل أخضر دافئ + صح برتقالي + دائرة إضافة برتقالية -->
+                    <svg width="34" height="34" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M10 28L31 11L52 28" stroke="#2C6352" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+                        <path d="M16 25V49C16 51.2091 17.7909 53 20 53H34" stroke="#2C6352" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+                        <path d="M46 25V36" stroke="#2C6352" stroke-width="5" stroke-linecap="round"/>
+                        <path d="M23 36.5L29 42.5L40 29.5" stroke="#D97822" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+                        <circle cx="47" cy="48" r="10.5" fill="#D97822" stroke="#FFFFFF" stroke-width="2.5"/>
+                        <path d="M47 43.2V52.8M42.2 48H51.8" stroke="#FFFFFF" stroke-width="2.8" stroke-linecap="round"/>
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="brand-title">نواقص</h1>
+                    <p class="brand-sub">منصة تنظيم وإكمال متطلبات المنزل</p>
+                </div>
+            </div>
+
+            <div class="topbar-actions">
+                <div class="sync-group">
+                    <span id="syncPill" class="sync-pill syncing">
+                        <span class="sync-dot"></span>
+                        <span id="syncText">جاري التحميل...</span>
+                    </span>
+                    <button type="button" id="refreshBtn" class="refresh-btn" title="تحديث من السحابة" aria-label="تحديث البيانات من السحابة">↻</button>
+                </div>
+
+                <button type="button" id="lockBtn" class="btn">
+                    <span id="lockBtnIcon">🔒</span>
+                    <span id="lockBtnText">فتح التعديل</span>
+                </button>
+            </div>
+        </header>
+
+        <!-- 2. بطاقات الملخص الإحصائي (Bento Grid) -->
+        <section class="bento-grid" aria-label="ملخص التجهيز">
+            <div class="bento-hero">
+                <div class="hero-info">
+                    <span class="hero-label">إجمالي المصروفات (المكتمل)</span>
+                    <strong id="heroSpent" class="hero-amount">0 ر.س</strong>
+                    <div class="hero-chips">
+                        <span class="hero-chip">إجمالي الكل: <span id="heroTotal">0 ر.س</span></span>
+                        <span class="hero-chip">الغرف: <span id="heroRoomsCount">0</span></span>
+                    </div>
+                </div>
+                <div class="ring-wrap" aria-label="نسبة الإنجاز">
+                    <svg class="ring-svg" viewBox="0 0 100 100">
+                        <circle class="ring-track" cx="50" cy="50" r="42"></circle>
+                        <circle id="ringProgress" class="ring-progress" cx="50" cy="50" r="42" stroke-dasharray="263.89" stroke-dashoffset="263.89"></circle>
+                    </svg>
+                    <div class="ring-center">
+                        <span id="ringPct" class="ring-pct">0%</span>
+                        <span class="ring-sub">مكتمل</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bento-side">
+                <div class="stat-card done">
+                    <div>
+                        <span class="stat-label">المكتمل</span>
+                        <span id="statDoneCount" class="stat-value">0</span>
+                        <span id="statDoneSum" class="stat-sub">0 ر.س</span>
+                    </div>
+                    <div class="stat-icon" aria-hidden="true">✓</div>
+                </div>
+                <div class="stat-card pending">
+                    <div>
+                        <span class="stat-label">المتبقي</span>
+                        <span id="statPendingCount" class="stat-value">0</span>
+                        <span id="statPendingSum" class="stat-sub">0 ر.س</span>
+                    </div>
+                    <div class="stat-icon" aria-hidden="true">⏳</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 3. تبويبات الغرف الكبسولية الأفقية -->
+        <nav id="roomsTabs" class="tabs-row" aria-label="الغرف"></nav>
+
+        <!-- شريط إدارة الغرفة المحددة (وضع التعديل فقط) -->
+        <div id="roomManageBar" class="room-manage hidden">
+            <span id="roomManageLabel"></span>
+            <div class="room-manage-actions">
+                <button type="button" id="renameRoomBtn" class="btn btn-sm">إعادة تسمية</button>
+                <button type="button" id="deleteRoomBtn" class="btn btn-sm btn-danger">حذف الغرفة</button>
+            </div>
+        </div>
+
+        <!-- 4. شريط الإضافة السريعة (وضع التعديل فقط) -->
+        <form id="quickAddForm" class="quick-add hidden" novalidate>
+            <div class="quick-row">
+                <input type="text" id="quickName" class="input flex-1" placeholder="اسم الغرض أو الاحتياج..." required>
+                <input type="number" id="quickPrice" class="input w-price" min="0" step="0.01" placeholder="السعر (ر.س)">
+                <select id="quickRoom" class="select w-select" aria-label="الغرفة"></select>
+                <button type="submit" class="btn btn-accent">+ إضافة</button>
+            </div>
+            <input type="text" id="quickNote" class="input" placeholder="ملاحظة أو رابط منتج يبدأ بـ http/https (اختياري)...">
+        </form>
+
+        <!-- 5. قائمة الأغراض أو الحالة الفارغة الترحيبية -->
+        <section id="itemsContainer" class="items-section" aria-label="قائمة الاحتياجات"></section>
+
+        <!-- 6. أدوات التذييل (وضع التعديل فقط) -->
+        <footer id="footerTools" class="footer-tools hidden">
+            <button type="button" id="changePinBtn" class="btn btn-sm">🔑 تغيير رمز PIN</button>
+            <button type="button" id="exportBtn" class="btn btn-sm">تصدير نسخة (JSON)</button>
+            <label for="importFile" class="btn btn-sm" style="cursor: pointer;">استيراد نسخة (JSON)</label>
+            <input type="file" id="importFile" accept=".json,application/json" class="hidden">
+        </footer>
+    </main>
+
+    <!-- ============ نافذة لوحة أرقام PIN (3×4) ============ -->
+    <div id="pinModal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="pinModalTitle">
+        <div id="pinCard" class="modal-card pin-card">
+            <div class="modal-header">
+                <h2 id="pinModalTitle" class="modal-title">أدخل رمز PIN</h2>
+                <button type="button" id="closePinBtn" class="btn-icon" aria-label="إغلاق">✕</button>
+            </div>
+            <div class="modal-body">
+                <p id="pinSubtitle" class="pin-subtitle">أدخل رمز القفل لفتح وضع التعديل</p>
+                <div id="pinDots" class="pin-dots">
+                    <span class="pin-dot"></span>
+                    <span class="pin-dot"></span>
+                    <span class="pin-dot"></span>
+                    <span class="pin-dot"></span>
+                </div>
+                <p id="pinMsg" class="pin-msg"></p>
+                <div id="pinPad" class="pin-pad">
+                    <button type="button" class="pin-key" data-digit="1">1</button>
+                    <button type="button" class="pin-key" data-digit="2">2</button>
+                    <button type="button" class="pin-key" data-digit="3">3</button>
+                    <button type="button" class="pin-key" data-digit="4">4</button>
+                    <button type="button" class="pin-key" data-digit="5">5</button>
+                    <button type="button" class="pin-key" data-digit="6">6</button>
+                    <button type="button" class="pin-key" data-digit="7">7</button>
+                    <button type="button" class="pin-key" data-digit="8">8</button>
+                    <button type="button" class="pin-key" data-digit="9">9</button>
+                    <button type="button" class="pin-key action-clear" data-action="clear" title="مسح">C</button>
+                    <button type="button" class="pin-key" data-digit="0">0</button>
+                    <button type="button" class="pin-key action-back" data-action="back" title="حذف">⌫</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ============ نافذة إضافة / تعديل غرفة ============ -->
+    <div id="roomModal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="roomModalTitle">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h2 id="roomModalTitle" class="modal-title">غرفة جديدة</h2>
+                <button type="button" id="closeRoomBtn" class="btn-icon" aria-label="إغلاق">✕</button>
+            </div>
+            <form id="roomForm" class="modal-body">
+                <input type="hidden" id="roomEditId">
+                <div class="field">
+                    <label for="roomNameInput">اسم الغرفة</label>
+                    <input type="text" id="roomNameInput" class="input" placeholder="مثال: الصالة، المطبخ، غرفة النوم..." required>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" id="cancelRoomBtn" class="btn btn-sm">إلغاء</button>
+                    <button type="submit" class="btn btn-sm btn-primary">حفظ</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ============ نافذة تعديل غرض ============ -->
+    <div id="itemModal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="itemModalTitle">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h2 id="itemModalTitle" class="modal-title">تعديل الغرض</h2>
+                <button type="button" id="closeItemBtn" class="btn-icon" aria-label="إغلاق">✕</button>
+            </div>
+            <form id="itemForm" class="modal-body">
+                <input type="hidden" id="itemEditId">
+                <div class="field">
+                    <label for="itemEditName">اسم الغرض</label>
+                    <input type="text" id="itemEditName" class="input" required>
+                </div>
+                <div class="field-row">
+                    <div class="field">
+                        <label for="itemEditPrice">السعر (ر.س)</label>
+                        <input type="number" id="itemEditPrice" class="input" min="0" step="0.01" placeholder="0">
+                    </div>
+                    <div class="field">
+                        <label for="itemEditRoom">الغرفة</label>
+                        <select id="itemEditRoom" class="select"></select>
+                    </div>
+                </div>
+                <div class="field">
+                    <label for="itemEditNote">ملاحظة أو رابط (اختياري)</label>
+                    <input type="text" id="itemEditNote" class="input" placeholder="مثال: من إيكيا أو https://...">
+                </div>
+                <div class="modal-footer">
+                    <button type="button" id="cancelItemBtn" class="btn btn-sm">إلغاء</button>
+                    <button type="submit" class="btn btn-sm btn-primary">حفظ التغييرات</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ============ نافذة تأكيد الحذف ============ -->
+    <div id="confirmModal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h2 id="confirmTitle" class="modal-title">تأكيد الحذف</h2>
+                <button type="button" id="closeConfirmBtn" class="btn-icon" aria-label="إغلاق">✕</button>
+            </div>
+            <div class="modal-body">
+                <p id="confirmText" style="font-size: 13.5px; color: var(--muted);"></p>
+                <div class="modal-footer">
+                    <button type="button" id="cancelConfirmBtn" class="btn btn-sm">إلغاء</button>
+                    <button type="button" id="okConfirmBtn" class="btn btn-sm btn-danger">حذف</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- إشعار Toast -->
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // ================= الثوابت =================
+            const FIREBASE_ENDPOINT = 'https://nawaqis-app-default-rtdb.europe-west1.firebasedatabase.app/nawaqis.json';
+            const STORAGE_KEY = 'nawaqis_firebase_backup_v1';
+            const RING_CIRCUMFERENCE = 2 * Math.PI * 42; // 263.89
+
+            // هيكل البيانات الموحد
+            function createEmptyState() {
+                return {
+                    rooms: [],
+                    items: [],
+                    settings: { pin: null }
+                };
+            }
+
+            // تطبيع البيانات لضمان توافق Firebase و localStorage
+            function normalizeState(raw) {
+                const empty = createEmptyState();
+                if (!raw || typeof raw !== 'object') return empty;
+
+                const rooms = Array.isArray(raw.rooms)
+                    ? raw.rooms.filter(r => r && r.id && r.name).map(r => ({
+                        id: String(r.id),
+                        name: String(r.name)
+                    }))
+                    : [];
+
+                const items = Array.isArray(raw.items)
+                    ? raw.items.filter(i => i && i.id && i.name).map(i => ({
+                        id: String(i.id),
+                        roomId: String(i.roomId || ''),
+                        name: String(i.name),
+                        price: Number(i.price) || 0,
+                        done: Boolean(i.done),
+                        note: typeof i.note === 'string' ? i.note : ''
+                    }))
+                    : [];
+
+                const pin = raw.settings && typeof raw.settings.pin === 'string' && /^\d{4}$/.test(raw.settings.pin)
+                    ? raw.settings.pin
+                    : null;
+
+                return {
+                    rooms,
+                    items,
+                    settings: { pin }
+                };
+            }
+
+            // ================= الحالة =================
+            let state = createEmptyState();
+            let activeRoomId = 'all';
+            let isUnlocked = false;
+            let completedCollapsed = false;
+
+            // حالة لوحة أرقام PIN
+            // modes: 'setup' | 'setup-confirm' | 'unlock' | 'change-new' | 'change-confirm'
+            let pinBuffer = '';
+            let pinMode = 'unlock';
+            let pendingPin = '';
+            let pinBusy = false;
+            let pinTimer = null;
+
+            // حالة التأكيد والإشعار
+            let confirmHandler = null;
+            let toastTimer = null;
+
+            // ================= عناصر DOM =================
+            const el = {
+                editBanner: document.getElementById('editBanner'),
+                bannerLockBtn: document.getElementById('bannerLockBtn'),
+                syncPill: document.getElementById('syncPill'),
+                syncText: document.getElementById('syncText'),
+                refreshBtn: document.getElementById('refreshBtn'),
+                lockBtn: document.getElementById('lockBtn'),
+                lockBtnIcon: document.getElementById('lockBtnIcon'),
+                lockBtnText: document.getElementById('lockBtnText'),
+
+                heroSpent: document.getElementById('heroSpent'),
+                heroTotal: document.getElementById('heroTotal'),
+                heroRoomsCount: document.getElementById('heroRoomsCount'),
+                ringProgress: document.getElementById('ringProgress'),
+                ringPct: document.getElementById('ringPct'),
+                statDoneCount: document.getElementById('statDoneCount'),
+                statDoneSum: document.getElementById('statDoneSum'),
+                statPendingCount: document.getElementById('statPendingCount'),
+                statPendingSum: document.getElementById('statPendingSum'),
+
+                roomsTabs: document.getElementById('roomsTabs'),
+                roomManageBar: document.getElementById('roomManageBar'),
+                roomManageLabel: document.getElementById('roomManageLabel'),
+                renameRoomBtn: document.getElementById('renameRoomBtn'),
+                deleteRoomBtn: document.getElementById('deleteRoomBtn'),
+
+                quickAddForm: document.getElementById('quickAddForm'),
+                quickName: document.getElementById('quickName'),
+                quickPrice: document.getElementById('quickPrice'),
+                quickRoom: document.getElementById('quickRoom'),
+                quickNote: document.getElementById('quickNote'),
+
+                itemsContainer: document.getElementById('itemsContainer'),
+                footerTools: document.getElementById('footerTools'),
+                changePinBtn: document.getElementById('changePinBtn'),
+                exportBtn: document.getElementById('exportBtn'),
+                importFile: document.getElementById('importFile'),
+
+                pinModal: document.getElementById('pinModal'),
+                pinCard: document.getElementById('pinCard'),
+                pinModalTitle: document.getElementById('pinModalTitle'),
+                pinSubtitle: document.getElementById('pinSubtitle'),
+                pinMsg: document.getElementById('pinMsg'),
+                pinDots: document.querySelectorAll('#pinDots .pin-dot'),
+                pinPad: document.getElementById('pinPad'),
+                closePinBtn: document.getElementById('closePinBtn'),
+
+                roomModal: document.getElementById('roomModal'),
+                roomModalTitle: document.getElementById('roomModalTitle'),
+                roomForm: document.getElementById('roomForm'),
+                roomEditId: document.getElementById('roomEditId'),
+                roomNameInput: document.getElementById('roomNameInput'),
+                closeRoomBtn: document.getElementById('closeRoomBtn'),
+                cancelRoomBtn: document.getElementById('cancelRoomBtn'),
+
+                itemModal: document.getElementById('itemModal'),
+                itemForm: document.getElementById('itemForm'),
+                itemEditId: document.getElementById('itemEditId'),
+                itemEditName: document.getElementById('itemEditName'),
+                itemEditPrice: document.getElementById('itemEditPrice'),
+                itemEditRoom: document.getElementById('itemEditRoom'),
+                itemEditNote: document.getElementById('itemEditNote'),
+                closeItemBtn: document.getElementById('closeItemBtn'),
+                cancelItemBtn: document.getElementById('cancelItemBtn'),
+
+                confirmModal: document.getElementById('confirmModal'),
+                confirmTitle: document.getElementById('confirmTitle'),
+                confirmText: document.getElementById('confirmText'),
+                closeConfirmBtn: document.getElementById('closeConfirmBtn'),
+                cancelConfirmBtn: document.getElementById('cancelConfirmBtn'),
+                okConfirmBtn: document.getElementById('okConfirmBtn'),
+                toast: document.getElementById('toast')
+            };
+
+            // ================= مؤشر الاتصال والمزامنة =================
+            function setSyncStatus(status, label) {
+                el.syncPill.className = 'sync-pill ' + status;
+                el.syncText.textContent = label;
+                el.refreshBtn.classList.toggle('spinning', status === 'syncing');
+            }
+
+            // ================= التخزين المحلي الاحتياطي =================
+            function loadLocal() {
+                try {
+                    const raw = window.localStorage.getItem(STORAGE_KEY);
+                    if (raw) {
+                        state = normalizeState(JSON.parse(raw));
+                        return true;
+                    }
+                } catch (e) {
+                    // تجاهل خطأ القراءة المحلية
+                }
+                return false;
+            }
+
+            function saveLocal() {
+                try {
+                    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+                } catch (e) {
+                    // تجاهل خطأ التخزين المحلي
+                }
+            }
+
+            // ================= المزامنة السحابية (Firebase REST API) =================
+            async function fetchFromCloud(showToastOnDone) {
+                setSyncStatus('syncing', 'جاري التحميل...');
+                try {
+                    const res = await fetch(FIREBASE_ENDPOINT, {
+                        method: 'GET',
+                        cache: 'no-store'
+                    });
+                    if (!res.ok) {
+                        throw new Error('HTTP ' + res.status);
+                    }
+                    const data = await res.json();
+                    if (data === null) {
+                        state = createEmptyState();
+                    } else {
+                        state = normalizeState(data);
+                    }
+                    saveLocal();
+                    setSyncStatus('online', 'متصل سحابياً');
+                    render();
+                    if (showToastOnDone) toast('تم تحديث البيانات من السحابة');
+                } catch (err) {
+                    setSyncStatus('offline', 'وضع عدم الاتصال');
+                    if (showToastOnDone) toast('تعذر الاتصال بالسحابة — عرض النسخة المحلية');
+                }
+            }
+
+            async function saveState() {
+                saveLocal();
+                setSyncStatus('syncing', 'جاري المزامنة...');
+                try {
+                    const res = await fetch(FIREBASE_ENDPOINT, {
+                        method: 'PUT',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(state)
+                    });
+                    if (!res.ok) {
+                        throw new Error('HTTP ' + res.status);
+                    }
+                    setSyncStatus('online', 'متصل سحابياً');
+                } catch (err) {
+                    setSyncStatus('offline', 'وضع عدم الاتصال');
+                    toast('تم الحفظ محلياً (تعذرت المزامنة السحابية)');
+                }
+            }
+
+            // ================= دوال مساعدة =================
+            function uid(prefix) {
+                return prefix + '_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7);
+            }
+
+            function formatMoney(value) {
+                const n = Number(value) || 0;
+                return n.toLocaleString('en-US', { maximumFractionDigits: 2 }) + ' ر.س';
+            }
+
+            function toast(message) {
+                el.toast.textContent = message;
+                el.toast.classList.add('show');
+                if (toastTimer) clearTimeout(toastTimer);
+                toastTimer = setTimeout(() => el.toast.classList.remove('show'), 2200);
+            }
+
+            function openModal(modal) { modal.classList.add('open'); }
+            function closeModal(modal) { modal.classList.remove('open'); }
+            function isModalOpen(modal) { return modal.classList.contains('open'); }
+
+            function lockPage() {
+                isUnlocked = false;
+                closePinPad();
+                render();
+                toast('تم القفل والعودة لوضع القراءة');
+            }
+
+            // ================= نظام لوحة أرقام PIN (3×4) =================
+            function clearPinTimer() {
+                if (pinTimer) {
+                    clearTimeout(pinTimer);
+                    pinTimer = null;
+                }
+            }
+
+            function paintDots(mode) {
+                el.pinDots.forEach((dot, i) => {
+                    dot.className = 'pin-dot';
+                    if (mode === 'error') dot.classList.add('error');
+                    else if (mode === 'success') dot.classList.add('success');
+                    else if (i < pinBuffer.length) dot.classList.add('filled');
+                });
+            }
+
+            function openPinPad(mode) {
+                clearPinTimer();
+                pinMode = mode;
+                pinBuffer = '';
+                pinBusy = false;
+                el.pinMsg.className = 'pin-msg';
+                el.pinMsg.textContent = '';
+
+                if (mode === 'setup') {
+                    pendingPin = '';
+                    el.pinModalTitle.textContent = 'إعداد رمز القفل لأول مرة';
+                    el.pinSubtitle.textContent = 'اختر رمز PIN من 4 أرقام (يُحفظ سحابياً)';
+                } else if (mode === 'setup-confirm') {
+                    el.pinModalTitle.textContent = 'تأكيد رمز القفل';
+                    el.pinSubtitle.textContent = 'أعد إدخال الأرقام الأربعة للتأكيد';
+                } else if (mode === 'unlock') {
+                    el.pinModalTitle.textContent = 'أدخل رمز PIN';
+                    el.pinSubtitle.textContent = 'أدخل رمز القفل لفتح وضع التعديل';
+                } else if (mode === 'change-new') {
+                    pendingPin = '';
+                    el.pinModalTitle.textContent = 'تغيير رمز PIN';
+                    el.pinSubtitle.textContent = 'أدخل الرمز الجديد (4 أرقام)';
+                } else if (mode === 'change-confirm') {
+                    el.pinModalTitle.textContent = 'تأكيد الرمز الجديد';
+                    el.pinSubtitle.textContent = 'أعد إدخال الرمز الجديد للتأكيد';
+                }
+
+                paintDots('normal');
+                openModal(el.pinModal);
+            }
+
+            function closePinPad() {
+                clearPinTimer();
+                pinBuffer = '';
+                pinBusy = false;
+                closeModal(el.pinModal);
+            }
+
+            function pinError(msg) {
+                pinBusy = true;
+                el.pinMsg.textContent = msg;
+                el.pinMsg.className = 'pin-msg error';
+                paintDots('error');
+                el.pinCard.classList.remove('shake');
+                void el.pinCard.offsetWidth;
+                el.pinCard.classList.add('shake');
+
+                pinTimer = setTimeout(() => {
+                    pinBuffer = '';
+                    pinBusy = false;
+                    paintDots('normal');
+                }, 420);
+            }
+
+            function evaluatePin() {
+                if (pinMode === 'setup') {
+                    pendingPin = pinBuffer;
+                    paintDots('success');
+                    pinTimer = setTimeout(() => openPinPad('setup-confirm'), 180);
+                } else if (pinMode === 'setup-confirm') {
+                    if (pinBuffer === pendingPin) {
+                        state.settings.pin = pendingPin;
+                        paintDots('success');
+                        saveState();
+                        pinTimer = setTimeout(() => {
+                            isUnlocked = true;
+                            closePinPad();
+                            render();
+                            toast('تم إعداد رمز PIN وحفظه سحابياً');
+                        }, 200);
+                    } else {
+                        pinError('الرمزان غير متطابقين، حاول مجدداً');
+                        pinTimer = setTimeout(() => {
+                            if (isModalOpen(el.pinModal)) openPinPad('setup');
+                        }, 650);
+                    }
+                } else if (pinMode === 'unlock') {
+                    if (pinBuffer === state.settings.pin) {
+                        paintDots('success');
+                        pinTimer = setTimeout(() => {
+                            isUnlocked = true;
+                            closePinPad();
+                            render();
+                            toast('تم فتح وضع التعديل');
+                        }, 180);
+                    } else {
+                        pinError('رمز PIN غير صحيح');
+                    }
+                } else if (pinMode === 'change-new') {
+                    pendingPin = pinBuffer;
+                    paintDots('success');
+                    pinTimer = setTimeout(() => openPinPad('change-confirm'), 180);
+                } else if (pinMode === 'change-confirm') {
+                    if (pinBuffer === pendingPin) {
+                        state.settings.pin = pendingPin;
+                        paintDots('success');
+                        saveState();
+                        pinTimer = setTimeout(() => {
+                            closePinPad();
+                            toast('تم تحديث رمز PIN وحفظه سحابياً');
+                        }, 180);
+                    } else {
+                        pinError('الرمزان غير متطابقين، حاول مجدداً');
+                        pinTimer = setTimeout(() => {
+                            if (isModalOpen(el.pinModal)) openPinPad('change-new');
+                        }, 650);
+                    }
+                }
+            }
+
+            function pushDigit(d) {
+                if (!isModalOpen(el.pinModal) || pinBusy || pinBuffer.length >= 4) return;
+                el.pinMsg.textContent = '';
+                el.pinMsg.className = 'pin-msg';
+                pinBuffer += d;
+                paintDots('normal');
+                if (pinBuffer.length === 4) {
+                    pinBusy = true;
+                    pinTimer = setTimeout(evaluatePin, 100);
+                }
+            }
+
+            function popDigit() {
+                if (!isModalOpen(el.pinModal) || pinBusy || pinBuffer.length === 0) return;
+                pinBuffer = pinBuffer.slice(0, -1);
+                paintDots('normal');
+            }
+
+            function clearDigits() {
+                if (!isModalOpen(el.pinModal) || pinBusy) return;
+                pinBuffer = '';
+                el.pinMsg.textContent = '';
+                paintDots('normal');
+            }
+
+            // ================= العرض (Render) =================
+            function renderHeader() {
+                el.editBanner.classList.toggle('hidden', !isUnlocked);
+                el.footerTools.classList.toggle('hidden', !isUnlocked);
+                el.quickAddForm.classList.toggle('hidden', !isUnlocked || state.rooms.length === 0);
+
+                if (isUnlocked) {
+                    el.lockBtnIcon.textContent = '🔓';
+                    el.lockBtnText.textContent = 'قفل';
+                } else {
+                    el.lockBtnIcon.textContent = '🔒';
+                    el.lockBtnText.textContent = state.settings.pin ? 'فتح التعديل' : 'إعداد القفل';
+                }
+            }
+
+            function renderSummary() {
+                const total = state.items.length;
+                const doneItems = state.items.filter(i => i.done);
+                const pendingItems = state.items.filter(i => !i.done);
+
+                const doneSum = doneItems.reduce((s, i) => s + (Number(i.price) || 0), 0);
+                const pendingSum = pendingItems.reduce((s, i) => s + (Number(i.price) || 0), 0);
+                const pct = total > 0 ? Math.round((doneItems.length / total) * 100) : 0;
+
+                el.heroSpent.textContent = formatMoney(doneSum);
+                el.heroTotal.textContent = formatMoney(doneSum + pendingSum);
+                el.heroRoomsCount.textContent = String(state.rooms.length);
+                el.ringPct.textContent = pct + '%';
+
+                const offset = RING_CIRCUMFERENCE - (pct / 100) * RING_CIRCUMFERENCE;
+                el.ringProgress.setAttribute('stroke-dasharray', String(RING_CIRCUMFERENCE.toFixed(2)));
+                el.ringProgress.setAttribute('stroke-dashoffset', String(offset.toFixed(2)));
+
+                el.statDoneCount.textContent = String(doneItems.length);
+                el.statDoneSum.textContent = formatMoney(doneSum);
+                el.statPendingCount.textContent = String(pendingItems.length);
+                el.statPendingSum.textContent = formatMoney(pendingSum);
+            }
+
+            function createRoomTab(id, name, roomItems) {
+                const total = roomItems.length;
+                const done = roomItems.filter(i => i.done).length;
+                const pct = total > 0 ? Math.round((done / total) * 100) : 0;
+
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'room-tab' + (activeRoomId === id ? ' active' : '');
+
+                const nameSpan = document.createElement('span');
+                nameSpan.textContent = name;
+                btn.appendChild(nameSpan);
+
+                const countSpan = document.createElement('span');
+                countSpan.className = 'tab-count';
+                countSpan.textContent = done + '/' + total;
+                btn.appendChild(countSpan);
+
+                const bar = document.createElement('span');
+                bar.className = 'tab-progress';
+                const fill = document.createElement('span');
+                fill.className = 'tab-progress-fill';
+                fill.style.width = pct + '%';
+                bar.appendChild(fill);
+                btn.appendChild(bar);
+
+                btn.addEventListener('click', () => {
+                    activeRoomId = id;
+                    render();
+                });
+                return btn;
+            }
+
+            function renderRooms() {
+                el.roomsTabs.innerHTML = '';
+                el.roomsTabs.appendChild(createRoomTab('all', 'الكل', state.items));
+
+                state.rooms.forEach(room => {
+                    const rItems = state.items.filter(i => i.roomId === room.id);
+                    el.roomsTabs.appendChild(createRoomTab(room.id, room.name, rItems));
+                });
+
+                if (isUnlocked) {
+                    const addBtn = document.createElement('button');
+                    addBtn.type = 'button';
+                    addBtn.className = 'add-room-btn';
+                    addBtn.textContent = '+ غرفة';
+                    addBtn.addEventListener('click', openAddRoom);
+                    el.roomsTabs.appendChild(addBtn);
+                }
+
+                // شريط إدارة الغرفة المحددة
+                if (isUnlocked && activeRoomId !== 'all') {
+                    const current = state.rooms.find(r => r.id === activeRoomId);
+                    if (current) {
+                        el.roomManageLabel.textContent = 'الغرفة الحالية: ' + current.name;
+                        el.roomManageBar.classList.remove('hidden');
+                    } else {
+                        activeRoomId = 'all';
+                        el.roomManageBar.classList.add('hidden');
+                    }
+                } else {
+                    el.roomManageBar.classList.add('hidden');
+                }
+
+                // تحديث قائمة الغرف في الإضافة السريعة
+                el.quickRoom.classList.toggle('hidden', activeRoomId !== 'all');
+                el.quickRoom.innerHTML = '';
+                state.rooms.forEach(room => {
+                    const opt = document.createElement('option');
+                    opt.value = room.id;
+                    opt.textContent = room.name;
+                    if (activeRoomId === room.id) opt.selected = true;
+                    el.quickRoom.appendChild(opt);
+                });
+            }
+
+            function createItemRow(item) {
+                const row = document.createElement('div');
+                row.className = 'item-row' + (item.done ? ' is-done' : '');
+
+                const main = document.createElement('div');
+                main.className = 'item-main';
+
+                const check = document.createElement('button');
+                check.type = 'button';
+                check.className = 'check-btn' + (item.done ? ' checked' : '') + (isUnlocked ? '' : ' readonly');
+                check.textContent = item.done ? '✓' : '';
+                if (isUnlocked) {
+                    check.title = item.done ? 'نقل إلى المتبقي' : 'تعيين كمكتمل';
+                    check.addEventListener('click', () => {
+                        item.done = !item.done;
+                        saveState();
+                        render();
+                    });
+                } else {
+                    check.setAttribute('aria-disabled', 'true');
+                    check.tabIndex = -1;
+                }
+                main.appendChild(check);
+
+                const content = document.createElement('div');
+                content.className = 'item-content';
+
+                const titleRow = document.createElement('div');
+                titleRow.className = 'item-title-row';
+
+                const name = document.createElement('span');
+                name.className = 'item-name';
+                name.textContent = item.name;
+                titleRow.appendChild(name);
+
+                if (activeRoomId === 'all') {
+                    const room = state.rooms.find(r => r.id === item.roomId);
+                    if (room) {
+                        const tag = document.createElement('span');
+                        tag.className = 'room-tag';
+                        tag.textContent = room.name;
+                        titleRow.appendChild(tag);
+                    }
+                }
+                content.appendChild(titleRow);
+
+                const noteStr = (item.note || '').trim();
+                if (noteStr) {
+                    const noteEl = document.createElement('div');
+                    noteEl.className = 'item-note';
+                    if (/^https?:\/\//i.test(noteStr)) {
+                        const link = document.createElement('a');
+                        link.href = noteStr;
+                        link.target = '_blank';
+                        link.rel = 'noopener noreferrer';
+                        link.textContent = '🔗 ' + noteStr.replace(/^https?:\/\/(www\.)?/i, '').slice(0, 50);
+                        noteEl.appendChild(link);
+                    } else {
+                        noteEl.textContent = noteStr;
+                    }
+                    content.appendChild(noteEl);
+                }
+                main.appendChild(content);
+
+                const side = document.createElement('div');
+                side.className = 'item-side';
+
+                const price = document.createElement('span');
+                price.className = 'price-pill ' + (item.done ? 'done' : 'pending');
+                price.textContent = formatMoney(item.price);
+                side.appendChild(price);
+
+                if (isUnlocked) {
+                    const editBtn = document.createElement('button');
+                    editBtn.type = 'button';
+                    editBtn.className = 'btn-icon';
+                    editBtn.title = 'تعديل';
+                    editBtn.textContent = '✎';
+                    editBtn.addEventListener('click', () => openEditItem(item.id));
+                    side.appendChild(editBtn);
+
+                    const delBtn = document.createElement('button');
+                    delBtn.type = 'button';
+                    delBtn.className = 'btn-icon danger';
+                    delBtn.title = 'حذف';
+                    delBtn.textContent = '🗑';
+                    delBtn.addEventListener('click', () => {
+                        askConfirm('حذف الغرض', 'هل تريد حذف "' + item.name + '"؟', () => {
+                            state.items = state.items.filter(i => i.id !== item.id);
+                            saveState();
+                            render();
+                            toast('تم حذف الغرض');
+                        });
+                    });
+                    side.appendChild(delBtn);
+                }
+
+                row.appendChild(main);
+                row.appendChild(side);
+                return row;
+            }
+
+            function renderItems() {
+                el.itemsContainer.innerHTML = '';
+
+                if (state.rooms.length === 0) {
+                    const empty = document.createElement('div');
+                    empty.className = 'empty-state';
+
+                    const icon = document.createElement('div');
+                    icon.className = 'empty-icon';
+                    icon.textContent = '🏠';
+                    empty.appendChild(icon);
+
+                    const title = document.createElement('h2');
+                    title.className = 'empty-title';
+                    title.textContent = 'مرحباً بك في نواقص';
+                    empty.appendChild(title);
+
+                    const desc = document.createElement('p');
+                    desc.className = 'empty-desc';
+                    desc.textContent = isUnlocked
+                        ? 'أضف أول غرفة في منزلك لتبدأ بتنظيم احتياجاتك ومزامنتها سحابياً.'
+                        : 'لا توجد غرف مضافة بعد. اضغط على زر القفل في الأعلى لإعداد رمز PIN والبدء.';
+                    empty.appendChild(desc);
+
+                    const cta = document.createElement('button');
+                    cta.type = 'button';
+                    cta.className = 'btn btn-accent';
+                    if (isUnlocked) {
+                        cta.textContent = '+ إضافة أول غرفة';
+                        cta.addEventListener('click', openAddRoom);
+                    } else {
+                        cta.textContent = state.settings.pin ? '🔒 فتح وضع التعديل' : '🔒 إعداد رمز PIN والبدء';
+                        cta.addEventListener('click', () => openPinPad(state.settings.pin ? 'unlock' : 'setup'));
+                    }
+                    empty.appendChild(cta);
+
+                    el.itemsContainer.appendChild(empty);
+                    return;
+                }
+
+                const list = activeRoomId === 'all'
+                    ? state.items
+                    : state.items.filter(i => i.roomId === activeRoomId);
+
+                if (list.length === 0) {
+                    const empty = document.createElement('div');
+                    empty.className = 'empty-state';
+                    empty.innerHTML = '<div class="empty-icon">📝</div><p class="empty-desc">' +
+                        (isUnlocked ? 'لا توجد احتياجات مضافة هنا بعد. استخدم شريط الإضافة بالأعلى.' : 'لا توجد احتياجات مضافة في هذه الغرفة بعد.') +
+                        '</p>';
+                    el.itemsContainer.appendChild(empty);
+                    return;
+                }
+
+                const pending = list.filter(i => !i.done);
+                const completed = list.filter(i => i.done);
+
+                if (pending.length > 0) {
+                    const box = document.createElement('div');
+                    box.className = 'group-box';
+
+                    const head = document.createElement('div');
+                    head.className = 'group-header pending-head';
+                    head.innerHTML = '<span class="group-title">⏳ المتبقي <span class="group-count">' + pending.length + '</span></span>';
+                    box.appendChild(head);
+
+                    pending.forEach(item => box.appendChild(createItemRow(item)));
+                    el.itemsContainer.appendChild(box);
+                }
+
+                if (completed.length > 0) {
+                    const box = document.createElement('div');
+                    box.className = 'group-box completed-box';
+
+                    const toggle = document.createElement('button');
+                    toggle.type = 'button';
+                    toggle.className = 'group-header completed-head';
+
+                    const title = document.createElement('span');
+                    title.className = 'group-title';
+                    title.innerHTML = '✓ المكتمل <span class="group-count">' + completed.length + '</span>';
+                    toggle.appendChild(title);
+
+                    const chev = document.createElement('span');
+                    chev.className = 'chevron' + (completedCollapsed ? ' collapsed' : '');
+                    chev.textContent = '▼';
+                    toggle.appendChild(chev);
+
+                    toggle.addEventListener('click', () => {
+                        completedCollapsed = !completedCollapsed;
+                        renderItems();
+                    });
+                    box.appendChild(toggle);
+
+                    if (!completedCollapsed) {
+                        completed.forEach(item => box.appendChild(createItemRow(item)));
+                    }
+                    el.itemsContainer.appendChild(box);
+                }
+            }
+
+            function render() {
+                renderHeader();
+                renderSummary();
+                renderRooms();
+                renderItems();
+            }
+
+            // ================= النوافذ المنبثقة للإدارة =================
+            function openAddRoom() {
+                if (!isUnlocked) return;
+                el.roomModalTitle.textContent = 'غرفة جديدة';
+                el.roomEditId.value = '';
+                el.roomNameInput.value = '';
+                openModal(el.roomModal);
+                el.roomNameInput.focus();
+            }
+
+            function openRenameRoom() {
+                if (!isUnlocked || activeRoomId === 'all') return;
+                const room = state.rooms.find(r => r.id === activeRoomId);
+                if (!room) return;
+                el.roomModalTitle.textContent = 'إعادة تسمية الغرفة';
+                el.roomEditId.value = room.id;
+                el.roomNameInput.value = room.name;
+                openModal(el.roomModal);
+                el.roomNameInput.focus();
+            }
+
+            function openEditItem(id) {
+                if (!isUnlocked) return;
+                const item = state.items.find(i => i.id === id);
+                if (!item) return;
+                el.itemEditId.value = item.id;
+                el.itemEditName.value = item.name;
+                el.itemEditPrice.value = item.price || '';
+                el.itemEditNote.value = item.note || '';
+                el.itemEditRoom.innerHTML = '';
+                state.rooms.forEach(r => {
+                    const opt = document.createElement('option');
+                    opt.value = r.id;
+                    opt.textContent = r.name;
+                    if (r.id === item.roomId) opt.selected = true;
+                    el.itemEditRoom.appendChild(opt);
+                });
+                openModal(el.itemModal);
+                el.itemEditName.focus();
+            }
+
+            function askConfirm(title, message, onConfirm) {
+                el.confirmTitle.textContent = title;
+                el.confirmText.textContent = message;
+                confirmHandler = onConfirm;
+                openModal(el.confirmModal);
+            }
+
+            function closeConfirm() {
+                confirmHandler = null;
+                closeModal(el.confirmModal);
+            }
+
+            // ================= ربط الأحداث =================
+            el.refreshBtn.addEventListener('click', () => {
+                fetchFromCloud(true);
+            });
+
+            el.bannerLockBtn.addEventListener('click', lockPage);
+
+            el.lockBtn.addEventListener('click', () => {
+                if (isUnlocked) {
+                    lockPage();
+                } else {
+                    openPinPad(state.settings.pin ? 'unlock' : 'setup');
+                }
+            });
+
+            el.changePinBtn.addEventListener('click', () => {
+                if (isUnlocked) openPinPad('change-new');
+            });
+
+            el.pinPad.addEventListener('click', (e) => {
+                const btn = e.target.closest('button');
+                if (!btn) return;
+                if (btn.dataset.digit !== undefined) pushDigit(btn.dataset.digit);
+                else if (btn.dataset.action === 'clear') clearDigits();
+                else if (btn.dataset.action === 'back') popDigit();
+            });
+
+            el.closePinBtn.addEventListener('click', closePinPad);
+            el.pinModal.addEventListener('click', (e) => {
+                if (e.target === el.pinModal) closePinPad();
+            });
+
+            el.renameRoomBtn.addEventListener('click', openRenameRoom);
+            el.deleteRoomBtn.addEventListener('click', () => {
+                if (!isUnlocked || activeRoomId === 'all') return;
+                const room = state.rooms.find(r => r.id === activeRoomId);
+                if (!room) return;
+                askConfirm('حذف الغرفة', 'سيتم حذف "' + room.name + '" وجميع أغراضها.', () => {
+                    state.rooms = state.rooms.filter(r => r.id !== room.id);
+                    state.items = state.items.filter(i => i.roomId !== room.id);
+                    activeRoomId = 'all';
+                    saveState();
+                    render();
+                    toast('تم حذف الغرفة');
+                });
+            });
+
+            el.closeRoomBtn.addEventListener('click', () => closeModal(el.roomModal));
+            el.cancelRoomBtn.addEventListener('click', () => closeModal(el.roomModal));
+            el.roomModal.addEventListener('click', (e) => {
+                if (e.target === el.roomModal) closeModal(el.roomModal);
+            });
+
+            el.roomForm.addEventListener('submit', (e) => {
+                e.preventDefault();
+                if (!isUnlocked) return;
+                const name = el.roomNameInput.value.trim();
+                if (!name) return;
+                const editId = el.roomEditId.value;
+                if (editId) {
+                    const room = state.rooms.find(r => r.id === editId);
+                    if (room) room.name = name;
+                    toast('تم تعديل اسم الغرفة');
+                } else {
+                    const newRoom = { id: uid('r'), name };
+                    state.rooms.push(newRoom);
+                    activeRoomId = newRoom.id;
+                    toast('تمت إضافة الغرفة');
+                }
+                saveState();
+                closeModal(el.roomModal);
+                render();
+            });
+
+            el.quickAddForm.addEventListener('submit', (e) => {
+                e.preventDefault();
+                if (!isUnlocked) return;
+                if (state.rooms.length === 0) {
+                    openAddRoom();
+                    return;
+                }
+                const name = el.quickName.value.trim();
+                if (!name) return;
+                const targetRoom = activeRoomId === 'all' ? el.quickRoom.value : activeRoomId;
+                state.items.unshift({
+                    id: uid('i'),
+                    roomId: targetRoom || state.rooms[0].id,
+                    name,
+                    price: parseFloat(el.quickPrice.value) || 0,
+                    done: false,
+                    note: el.quickNote.value.trim()
+                });
+                el.quickName.value = '';
+                el.quickPrice.value = '';
+                el.quickNote.value = '';
+                saveState();
+                render();
+                toast('تمت إضافة الغرض');
+            });
+
+            el.closeItemBtn.addEventListener('click', () => closeModal(el.itemModal));
+            el.cancelItemBtn.addEventListener('click', () => closeModal(el.itemModal));
+            el.itemModal.addEventListener('click', (e) => {
+                if (e.target === el.itemModal) closeModal(el.itemModal);
+            });
+
+            el.itemForm.addEventListener('submit', (e) => {
+                e.preventDefault();
+                if (!isUnlocked) return;
+                const item = state.items.find(i => i.id === el.itemEditId.value);
+                if (!item) return;
+                const name = el.itemEditName.value.trim();
+                if (!name) return;
+                item.name = name;
+                item.price = parseFloat(el.itemEditPrice.value) || 0;
+                item.note = el.itemEditNote.value.trim();
+                item.roomId = el.itemEditRoom.value;
+                saveState();
+                closeModal(el.itemModal);
+                render();
+                toast('تم تحديث الغرض');
+            });
+
+            el.closeConfirmBtn.addEventListener('click', closeConfirm);
+            el.cancelConfirmBtn.addEventListener('click', closeConfirm);
+            el.confirmModal.addEventListener('click', (e) => {
+                if (e.target === el.confirmModal) closeConfirm();
+            });
+            el.okConfirmBtn.addEventListener('click', () => {
+                const fn = confirmHandler;
+                closeConfirm();
+                if (typeof fn === 'function') fn();
+            });
+
+            // التصدير والاستيراد JSON
+            el.exportBtn.addEventListener('click', () => {
+                if (!isUnlocked) return;
+                try {
+                    const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+                    const url = URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.href = url;
+                    a.download = 'nawaqis-backup-' + new Date().toISOString().slice(0, 10) + '.json';
+                    document.body.appendChild(a);
+                    a.click();
+                    document.body.removeChild(a);
+                    URL.revokeObjectURL(url);
+                    toast('تم تصدير النسخة الاحتياطية');
+                } catch (e) {
+                    toast('تعذر تصدير الملف');
+                }
+            });
+
+            el.importFile.addEventListener('change', (e) => {
+                if (!isUnlocked) return;
+                const file = e.target.files && e.target.files[0];
+                if (!file) return;
+                const reader = new FileReader();
+                reader.onload = (ev) => {
+                    try {
+                        const data = JSON.parse(String(ev.target.result || ''));
+                        if (data && Array.isArray(data.rooms) && Array.isArray(data.items)) {
+                            const normalized = normalizeState(data);
+                            if (!normalized.settings.pin && state.settings.pin) {
+                                normalized.settings.pin = state.settings.pin;
+                            }
+                            state = normalized;
+                            activeRoomId = 'all';
+                            saveState();
+                            render();
+                            toast('تم استيراد النسخة الاحتياطية ومزامنتها');
+                        } else {
+                            toast('صيغة الملف غير صالحة');
+                        }
+                    } catch (err) {
+                        toast('تعذر قراءة الملف');
+                    }
+                };
+                reader.readAsText(file);
+                e.target.value = '';
+            });
+
+            // دعم لوحة المفاتيح للوحة PIN ولإغلاق النوافذ
+            document.addEventListener('keydown', (e) => {
+                if (isModalOpen(el.pinModal)) {
+                    if (e.key >= '0' && e.key <= '9') {
+                        e.preventDefault();
+                        pushDigit(e.key);
+                    } else if (e.key === 'Backspace') {
+                        e.preventDefault();
+                        popDigit();
+                    } else if (e.key === 'Escape') {
+                        closePinPad();
+                    }
+                    return;
+                }
+                if (e.key === 'Escape') {
+                    closeModal(el.roomModal);
+                    closeModal(el.itemModal);
+                    closeConfirm();
+                }
+            });
+
+            // ================= التشغيل =================
+            loadLocal();
+            render();
+            fetchFromCloud(false);
+        });
+    </script>
+</body>
+</html>
