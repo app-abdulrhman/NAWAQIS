@@ -1156,6 +1156,29 @@
     </div>
   </div>
 
+  <!-- Quick Move Item Modal -->
+  <div class="modal-backdrop" id="moveItemModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h2>نقل الغرض</h2>
+        <button class="close-btn" data-close="moveItemModal">×</button>
+      </div>
+      <div id="moveItemTargetName" style="padding: 10px 12px; border-radius: 12px; background: var(--surface-soft); margin-bottom: 12px; font-family: 'Cairo', sans-serif; font-weight: 700; color: var(--primary);"></div>
+      <form id="moveItemForm">
+        <input type="hidden" id="moveItemId" />
+        <div class="form-group">
+          <label for="moveRoomSelect">انقل إلى الغرفة</label>
+          <select id="moveRoomSelect" class="form-control" required></select>
+        </div>
+        <div class="form-group">
+          <label for="moveSectionSelect">القسم داخل الغرفة (اختياري)</label>
+          <select id="moveSectionSelect" class="form-control"></select>
+        </div>
+        <button type="submit" class="btn primary" style="width: 100%;">تأكيد النقل ✓</button>
+      </form>
+    </div>
+  </div>
+
   <!-- Manage Rooms & Sections Modal -->
   <div class="modal-backdrop" id="roomsModal">
     <div class="modal">
@@ -1828,6 +1851,26 @@
         showToast(id ? "تم تحديث الغرض" : "تمت إضافة الغرض");
       });
 
+      // Quick Move Item Logic
+      $("moveRoomSelect").addEventListener("change", (e) => {
+        populateSectionSelect($("moveSectionSelect"), e.target.value, "");
+      });
+
+      $("moveItemForm").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const id = $("moveItemId").value;
+        const roomId = $("moveRoomSelect").value;
+        const sectionId = $("moveSectionSelect").value || "";
+        const item = state.items.find(x => x.id === id);
+        if (!item || !roomId) return;
+        item.roomId = roomId;
+        item.sectionId = sectionId;
+        closeModal("moveItemModal");
+        await pushRemote();
+        render();
+        showToast("تم نقل الغرض بنجاح");
+      });
+
       // Manage Rooms & Sections
       function openRoomsModal() {
         renderRoomsManage();
@@ -1848,6 +1891,7 @@
           const chipsHtml = sections.map(s => `
             <span class="sec-chip">
               <span>${escapeHtml(s.name)}</span>
+              <button type="button" data-rename-sec="${s.id}" data-room-id="${r.id}" title="تعديل اسم القسم" style="color: var(--primary);">✎</button>
               <button type="button" data-del-sec="${s.id}" data-room-id="${r.id}" title="حذف القسم">×</button>
             </span>
           `).join("");
@@ -1860,7 +1904,10 @@
                 <div class="item-title" style="font-size: 0.94rem;">${escapeHtml(r.name)}</div>
                 <div class="item-meta">${count} غرض • ${sections.length} قسم</div>
               </div>
-              <button class="btn danger xs" data-del-room="${r.id}">حذف الغرفة</button>
+              <div style="display:flex; gap:6px;">
+                <button class="btn xs" data-rename-room="${r.id}">تعديل الاسم</button>
+                <button class="btn danger xs" data-del-room="${r.id}">حذف الغرفة</button>
+              </div>
             </div>
             ${sections.length ? `<div class="sec-chips">${chipsHtml}</div>` : ""}
             <form class="add-sec-row" data-add-sec-form="${r.id}">
@@ -1904,6 +1951,37 @@
       });
 
       $("roomsManageList").addEventListener("click", async (e) => {
+        const renameRoomBtn = e.target.closest("[data-rename-room]");
+        if (renameRoomBtn) {
+          const rId = renameRoomBtn.dataset.renameRoom;
+          const room = getRoomById(rId);
+          if (!room) return;
+          const newName = prompt("أدخل الاسم الجديد للغرفة:", room.name);
+          if (!newName || !newName.trim()) return;
+          room.name = newName.trim();
+          await pushRemote();
+          renderRoomsManage();
+          render();
+          showToast("تم تعديل اسم الغرفة");
+          return;
+        }
+        const renameSecBtn = e.target.closest("[data-rename-sec]");
+        if (renameSecBtn) {
+          const rId = renameSecBtn.dataset.roomId;
+          const sId = renameSecBtn.dataset.renameSec;
+          const room = getRoomById(rId);
+          if (!room) return;
+          const sec = (room.sections || []).find(s => s.id === sId);
+          if (!sec) return;
+          const newName = prompt("أدخل الاسم الجديد للقسم:", sec.name);
+          if (!newName || !newName.trim()) return;
+          sec.name = newName.trim();
+          await pushRemote();
+          renderRoomsManage();
+          render();
+          showToast("تم تعديل اسم القسم");
+          return;
+        }
         const delRoomBtn = e.target.closest("[data-del-room]");
         if (delRoomBtn) {
           const rId = delRoomBtn.dataset.delRoom;
@@ -2150,6 +2228,7 @@
         const noteHtml = item.note ? `<div class="item-note">${formatNote(item.note)}</div>` : "";
         const actionsHtml = isUnlocked
           ? `<div class="item-actions">
+               <button class="btn sm" data-move="${item.id}">نقل</button>
                <button class="btn sm" data-edit="${item.id}">تعديل</button>
                <button class="btn danger sm" data-del="${item.id}">حذف</button>
              </div>`
@@ -2192,6 +2271,18 @@
         }
 
         if (!isUnlocked) return;
+        const moveBtn = e.target.closest("[data-move]");
+        if (moveBtn) {
+          const item = state.items.find(i => i.id === moveBtn.dataset.move);
+          if (item) {
+            $("moveItemId").value = item.id;
+            $("moveItemTargetName").textContent = item.name;
+            populateRoomSelect($("moveRoomSelect"), item.roomId);
+            populateSectionSelect($("moveSectionSelect"), item.roomId, item.sectionId || "");
+            openModal("moveItemModal");
+          }
+          return;
+        }
         const toggleBtn = e.target.closest("[data-toggle]");
         if (toggleBtn) {
           const item = state.items.find(i => i.id === toggleBtn.dataset.toggle);
