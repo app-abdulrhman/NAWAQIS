@@ -182,6 +182,12 @@
       font-size: 0.8rem;
       border-radius: 10px;
     }
+    .btn.xs {
+      height: 28px;
+      padding: 0 9px;
+      font-size: 0.74rem;
+      border-radius: 8px;
+    }
 
     /* Pending Alert Bar (Edit Mode) */
     .pending-banner {
@@ -360,7 +366,36 @@
       transition: width 0.3s ease;
     }
 
-    /* Lists */
+    /* Section Filter Pills inside a Room */
+    .section-filter-wrap {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      overflow-x: auto;
+      margin-bottom: 12px;
+      padding-bottom: 2px;
+    }
+    .sec-pill {
+      padding: 6px 13px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-muted);
+      font-family: 'Cairo', sans-serif;
+      font-size: 0.79rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: 0.2s ease;
+    }
+    .sec-pill:hover { border-color: var(--accent); color: var(--text); }
+    .sec-pill.active {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+
+    /* Lists & Sub-section Groups */
     .section-header {
       display: flex;
       align-items: center;
@@ -388,6 +423,24 @@
       color: var(--text-muted);
       font-size: 0.76rem;
       font-weight: 700;
+    }
+
+    .subsection-group {
+      margin-bottom: 16px;
+    }
+    .subsection-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 6px 12px;
+      margin-bottom: 8px;
+      border-right: 4px solid var(--accent);
+      background: rgba(255,255,255,0.6);
+      border-radius: 8px;
+      font-family: 'Cairo', sans-serif;
+      font-weight: 700;
+      font-size: 0.88rem;
+      color: var(--wood);
     }
 
     .items-list {
@@ -459,7 +512,7 @@
     .item-meta {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 8px;
       flex-wrap: wrap;
       margin-top: 5px;
       font-size: 0.8rem;
@@ -470,6 +523,10 @@
       padding: 2px 9px;
       border-radius: 999px;
       font-weight: 600;
+    }
+    .meta-tag.sec {
+      background: #FFF1E3;
+      color: #9A4E0B;
     }
     .meta-price {
       color: var(--wood);
@@ -535,6 +592,52 @@
     }
     .empty-state p { font-size: 0.88rem; margin-bottom: 14px; }
 
+    /* Manage Room Card inside Modal */
+    .room-manage-card {
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      background: #FAF9F6;
+    }
+    .room-manage-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .sec-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 10px;
+    }
+    .sec-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: #FFF1E3;
+      color: #8A450A;
+      font-family: 'Cairo', sans-serif;
+      font-size: 0.76rem;
+      font-weight: 700;
+    }
+    .sec-chip button {
+      border: none;
+      background: transparent;
+      color: var(--danger);
+      font-weight: 800;
+      cursor: pointer;
+      font-size: 0.85rem;
+      line-height: 1;
+    }
+    .add-sec-row {
+      display: flex;
+      gap: 6px;
+      margin-top: 10px;
+    }
+
     /* Modals */
     .modal-backdrop {
       position: fixed;
@@ -550,7 +653,7 @@
     .modal-backdrop.open { display: flex; }
     .modal {
       width: 100%;
-      max-width: 440px;
+      max-width: 460px;
       background: var(--surface);
       border-radius: 22px;
       border: 1px solid var(--border);
@@ -843,7 +946,7 @@
     <div id="editToolbar" class="toolbar" style="display: none;">
       <div style="display: flex; gap: 8px; flex-wrap: wrap;">
         <button class="btn accent sm" id="addItemBtn">+ إضافة غرض</button>
-        <button class="btn primary sm" id="manageRoomsBtn">إدارة الغرف</button>
+        <button class="btn primary sm" id="manageRoomsBtn">إدارة الغرف والأقسام</button>
       </div>
       <div style="display: flex; gap: 8px; flex-wrap: wrap;">
         <button class="btn sm" id="exportBtn">تصدير JSON</button>
@@ -855,6 +958,9 @@
 
     <!-- Room Tabs -->
     <div id="roomTabs" class="tabs-wrap"></div>
+
+    <!-- Section Filter Pills (Shown when active room has sections) -->
+    <div id="sectionFilterWrap" class="section-filter-wrap" style="display: none;"></div>
 
     <!-- Remaining Items -->
     <div class="section-header">
@@ -925,6 +1031,10 @@
           <label for="suggestRoomSelect">اختر الغرفة</label>
           <select id="suggestRoomSelect" class="form-control" required></select>
         </div>
+        <div class="form-group" id="suggestSectionGroup" style="display: none;">
+          <label for="suggestSectionSelect">القسم داخل الغرفة (اختياري)</label>
+          <select id="suggestSectionSelect" class="form-control"></select>
+        </div>
         <div class="form-group">
           <label for="suggestItemName">اسم الشيء</label>
           <input type="text" id="suggestItemName" class="form-control" placeholder="مثال: طاولة قهوة" required />
@@ -975,6 +1085,10 @@
           <select id="itemRoomSelect" class="form-control" required></select>
         </div>
         <div class="form-group">
+          <label for="itemSectionSelect">القسم داخل الغرفة (اختياري)</label>
+          <select id="itemSectionSelect" class="form-control"></select>
+        </div>
+        <div class="form-group">
           <label for="itemNameInput">اسم الغرض</label>
           <input type="text" id="itemNameInput" class="form-control" placeholder="مثال: كنب زاوية" required />
         </div>
@@ -991,11 +1105,11 @@
     </div>
   </div>
 
-  <!-- Manage Rooms Modal -->
+  <!-- Manage Rooms & Sections Modal -->
   <div class="modal-backdrop" id="roomsModal">
     <div class="modal">
       <div class="modal-header">
-        <h2>إدارة الغرف</h2>
+        <h2>إدارة الغرف والأقسام</h2>
         <button class="close-btn" data-close="roomsModal">×</button>
       </div>
       <form id="addRoomForm" style="display: flex; gap: 8px; margin-bottom: 14px;">
@@ -1011,8 +1125,10 @@
 
   <script>
     (function () {
-      const FIREBASE_DB_URL = "https://nawaqis-app-default-rtdb.europe-west1.firebasedatabase.app/nawaqis.json";
-      const STORAGE_KEY = "nawaqis_data_v2";
+      const DB_HOST = "nawaqis-app-default-rtdb.europe-west1.firebasedatabase.app";
+      const DB_PATH = "/nawaqis.json";
+      const FIREBASE_DB_URL = "https://" + DB_HOST + DB_PATH;
+      const STORAGE_KEY = "nawaqis_data_v3";
 
       let state = {
         rooms: [],
@@ -1023,6 +1139,7 @@
 
       let isUnlocked = false;
       let activeRoomId = "all";
+      let activeSectionId = "all";
       let completedOpen = false;
 
       // PIN state
@@ -1054,8 +1171,13 @@
         if (!raw || typeof raw !== "object") {
           return { rooms: [], items: [], pending: [], settings: { pin: null } };
         }
+        const rooms = Array.isArray(raw.rooms) ? raw.rooms.map(r => ({
+          id: r.id,
+          name: r.name,
+          sections: Array.isArray(r.sections) ? r.sections : []
+        })) : [];
         return {
-          rooms: Array.isArray(raw.rooms) ? raw.rooms : [],
+          rooms,
           items: Array.isArray(raw.items) ? raw.items : [],
           pending: Array.isArray(raw.pending) ? raw.pending : [],
           settings: raw.settings && typeof raw.settings === "object"
@@ -1078,21 +1200,15 @@
       }
 
       async function fetchRemote() {
-        if (!FIREBASE_DB_URL) {
-          loadLocal();
-          setSyncStatus("offline", "وضع محلي");
-          render();
-          return;
-        }
         setSyncStatus("syncing", "جاري التحديث...");
         try {
           const res = await fetch(FIREBASE_DB_URL, { cache: "no-store" });
           if (!res.ok) throw new Error("HTTP " + res.status);
           const data = await res.json();
-          if (data !== null) {
-            state = normalizeState(data);
-            saveLocal();
-          }
+          state = data !== null
+            ? normalizeState(data)
+            : { rooms: [], items: [], pending: [], settings: { pin: null } };
+          saveLocal();
           setSyncStatus("online", "متصل سحابياً");
         } catch (e) {
           loadLocal();
@@ -1103,10 +1219,6 @@
 
       async function pushRemote() {
         saveLocal();
-        if (!FIREBASE_DB_URL) {
-          setSyncStatus("offline", "وضع محلي");
-          return;
-        }
         setSyncStatus("syncing", "جاري المزامنة...");
         try {
           const res = await fetch(FIREBASE_DB_URL, {
@@ -1191,19 +1303,26 @@
         return escapeHtml(text).replace(/(https?:\/\/[^\s]+)/g, '<a href="$1" target="_blank" rel="noopener noreferrer">فتح الرابط ↗</a>');
       }
 
+      function getRoomById(roomId) {
+        return state.rooms.find(x => x.id === roomId) || null;
+      }
+
       function getRoomName(roomId) {
-        const r = state.rooms.find(x => x.id === roomId);
+        const r = getRoomById(roomId);
         return r ? r.name : "غرفة غير محددة";
       }
 
-      function openModal(id) {
-        $(id).classList.add("open");
-      }
-      function closeModal(id) {
-        $(id).classList.remove("open");
+      function getSectionName(roomId, sectionId) {
+        if (!sectionId) return "";
+        const r = getRoomById(roomId);
+        if (!r || !Array.isArray(r.sections)) return "";
+        const s = r.sections.find(sec => sec.id === sectionId);
+        return s ? s.name : "";
       }
 
-      // Close modal on backdrop click or close button
+      function openModal(id) { $(id).classList.add("open"); }
+      function closeModal(id) { $(id).classList.remove("open"); }
+
       document.querySelectorAll(".modal-backdrop").forEach(el => {
         el.addEventListener("click", (e) => {
           if (e.target === el) el.classList.remove("open");
@@ -1277,7 +1396,6 @@
           openPinModal("create");
           return;
         }
-        // verify
         if (pinBuffer === state.settings.pin) {
           isUnlocked = true;
           closeModal("pinModal");
@@ -1308,9 +1426,7 @@
         if (pinBuffer.length < 4) {
           pinBuffer += key;
           updatePinDots();
-          if (pinBuffer.length === 4) {
-            setTimeout(handlePinComplete, 120);
-          }
+          if (pinBuffer.length === 4) setTimeout(handlePinComplete, 120);
         }
       });
 
@@ -1320,16 +1436,26 @@
           showToast("تم القفل والعودة لوضع القراءة");
           render();
         } else {
-          if (!state.settings.pin) {
-            openPinModal("create");
-          } else {
-            openPinModal("verify");
-          }
+          openPinModal(state.settings.pin ? "verify" : "create");
         }
       });
 
       $("changePinBtn").addEventListener("click", () => openPinModal("change_verify"));
       $("refreshBtn").addEventListener("click", fetchRemote);
+
+      function populateSectionSelect(selectEl, roomId, selectedSectionId, wrapperEl) {
+        const r = getRoomById(roomId);
+        const sections = r && Array.isArray(r.sections) ? r.sections : [];
+        selectEl.innerHTML = '<option value="">عام (بدون قسم محدد)</option>';
+        sections.forEach(s => {
+          const opt = document.createElement("option");
+          opt.value = s.id;
+          opt.textContent = s.name;
+          selectEl.appendChild(opt);
+        });
+        if (selectedSectionId) selectEl.value = selectedSectionId;
+        if (wrapperEl) wrapperEl.style.display = sections.length > 0 ? "block" : "none";
+      }
 
       // Suggest Modal Logic
       document.querySelectorAll("[data-suggest-tab]").forEach(tab => {
@@ -1342,6 +1468,10 @@
         });
       });
 
+      $("suggestRoomSelect").addEventListener("change", (e) => {
+        populateSectionSelect($("suggestSectionSelect"), e.target.value, "", $("suggestSectionGroup"));
+      });
+
       $("suggestBtn").addEventListener("click", () => {
         const sel = $("suggestRoomSelect");
         sel.innerHTML = "";
@@ -1350,6 +1480,7 @@
           opt.value = "";
           opt.textContent = "لا توجد غرف حالياً — اقترح غرفة جديدة أولاً";
           sel.appendChild(opt);
+          $("suggestSectionGroup").style.display = "none";
         } else {
           state.rooms.forEach(r => {
             const opt = document.createElement("option");
@@ -1358,6 +1489,7 @@
             sel.appendChild(opt);
           });
           if (activeRoomId !== "all") sel.value = activeRoomId;
+          populateSectionSelect($("suggestSectionSelect"), sel.value, activeSectionId !== "all" ? activeSectionId : "", $("suggestSectionGroup"));
         }
         $("suggestItemName").value = "";
         $("suggestItemLink").value = "";
@@ -1368,17 +1500,16 @@
       $("suggestItemForm").addEventListener("submit", async (e) => {
         e.preventDefault();
         const roomId = $("suggestRoomSelect").value;
+        const sectionId = $("suggestSectionSelect").value || "";
         const name = $("suggestItemName").value.trim();
         const link = $("suggestItemLink").value.trim();
-        if (!roomId) {
-          showToast("اقترح غرفة جديدة أولاً");
-          return;
-        }
+        if (!roomId) { showToast("اقترح غرفة جديدة أولاً"); return; }
         if (!name) return;
         state.pending.push({
           id: generateId("p"),
           type: "item",
           roomId,
+          sectionId,
           name,
           link,
           createdAt: Date.now()
@@ -1405,7 +1536,7 @@
         render();
       });
 
-      // Pending Review Logic (Edit Mode)
+      // Pending Review Logic
       $("openPendingReviewBtn").addEventListener("click", () => {
         renderPendingReview();
         openModal("pendingReviewModal");
@@ -1424,12 +1555,14 @@
           const card = document.createElement("div");
           card.className = "pending-card";
           const isRoom = p.type === "room";
+          const secName = !isRoom ? getSectionName(p.roomId, p.sectionId) : "";
+          const badgeText = isRoom ? "غرفة جديدة" : (getRoomName(p.roomId) + (secName ? " • " + secName : ""));
           const linkHtml = p.link && /^https?:\/\//i.test(p.link)
             ? `<a class="pending-link" href="${escapeHtml(p.link)}" target="_blank" rel="noopener noreferrer">رابط الشيء ↗</a>`
             : "";
           card.innerHTML = `
             <div class="pending-card-top">
-              <span class="pending-type ${isRoom ? "room" : ""}">${isRoom ? "غرفة جديدة" : escapeHtml(getRoomName(p.roomId))}</span>
+              <span class="pending-type ${isRoom ? "room" : ""}">${escapeHtml(badgeText)}</span>
             </div>
             <div class="pending-title">${escapeHtml(p.name)}</div>
             ${linkHtml}
@@ -1447,11 +1580,12 @@
         if (idx === -1) return;
         const p = state.pending[idx];
         if (p.type === "room") {
-          state.rooms.push({ id: generateId("r"), name: p.name });
+          state.rooms.push({ id: generateId("r"), name: p.name, sections: [] });
         } else {
           state.items.push({
             id: generateId("i"),
             roomId: p.roomId,
+            sectionId: p.sectionId || "",
             name: p.name,
             price: 0,
             note: p.link || "",
@@ -1483,11 +1617,12 @@
       $("acceptAllPendingBtn").addEventListener("click", async () => {
         state.pending.forEach(p => {
           if (p.type === "room") {
-            state.rooms.push({ id: generateId("r"), name: p.name });
+            state.rooms.push({ id: generateId("r"), name: p.name, sections: [] });
           } else {
             state.items.push({
               id: generateId("i"),
               roomId: p.roomId,
+              sectionId: p.sectionId || "",
               name: p.name,
               price: 0,
               note: p.link || "",
@@ -1512,15 +1647,21 @@
       });
 
       // Add / Edit Item
+      $("itemRoomSelect").addEventListener("change", (e) => {
+        populateSectionSelect($("itemSectionSelect"), e.target.value, "");
+      });
+
       $("addItemBtn").addEventListener("click", () => {
         if (state.rooms.length === 0) {
-          showToast("أضف غرفة أولاً من زر إدارة الغرف");
+          showToast("أضف غرفة أولاً من زر إدارة الغرف والأقسام");
           openRoomsModal();
           return;
         }
+        const defaultRoomId = activeRoomId !== "all" ? activeRoomId : state.rooms[0].id;
         $("editItemId").value = "";
         $("itemModalTitle").textContent = "إضافة غرض جديد";
-        populateRoomSelect($("itemRoomSelect"), activeRoomId !== "all" ? activeRoomId : state.rooms[0].id);
+        populateRoomSelect($("itemRoomSelect"), defaultRoomId);
+        populateSectionSelect($("itemSectionSelect"), defaultRoomId, activeSectionId !== "all" ? activeSectionId : "");
         $("itemNameInput").value = "";
         $("itemPriceInput").value = "";
         $("itemNoteInput").value = "";
@@ -1542,6 +1683,7 @@
         e.preventDefault();
         const id = $("editItemId").value;
         const roomId = $("itemRoomSelect").value;
+        const sectionId = $("itemSectionSelect").value || "";
         const name = $("itemNameInput").value.trim();
         const price = Number($("itemPriceInput").value) || 0;
         const note = $("itemNoteInput").value.trim();
@@ -1550,6 +1692,7 @@
           const item = state.items.find(x => x.id === id);
           if (item) {
             item.roomId = roomId;
+            item.sectionId = sectionId;
             item.name = name;
             item.price = price;
             item.note = note;
@@ -1558,6 +1701,7 @@
           state.items.push({
             id: generateId("i"),
             roomId,
+            sectionId,
             name,
             price,
             note,
@@ -1570,7 +1714,7 @@
         showToast(id ? "تم تحديث الغرض" : "تمت إضافة الغرض");
       });
 
-      // Manage Rooms
+      // Manage Rooms & Sections
       function openRoomsModal() {
         renderRoomsManage();
         openModal("roomsModal");
@@ -1586,17 +1730,31 @@
         }
         state.rooms.forEach(r => {
           const count = state.items.filter(i => i.roomId === r.id).length;
-          const row = document.createElement("div");
-          row.className = "item-card";
-          row.style.padding = "10px 12px";
-          row.innerHTML = `
-            <div>
-              <div class="item-title" style="font-size: 0.92rem;">${escapeHtml(r.name)}</div>
-              <div class="item-meta">${count} غرض</div>
+          const sections = Array.isArray(r.sections) ? r.sections : [];
+          const chipsHtml = sections.map(s => `
+            <span class="sec-chip">
+              <span>${escapeHtml(s.name)}</span>
+              <button type="button" data-del-sec="${s.id}" data-room-id="${r.id}" title="حذف القسم">×</button>
+            </span>
+          `).join("");
+
+          const card = document.createElement("div");
+          card.className = "room-manage-card";
+          card.innerHTML = `
+            <div class="room-manage-top">
+              <div>
+                <div class="item-title" style="font-size: 0.94rem;">${escapeHtml(r.name)}</div>
+                <div class="item-meta">${count} غرض • ${sections.length} قسم</div>
+              </div>
+              <button class="btn danger xs" data-del-room="${r.id}">حذف الغرفة</button>
             </div>
-            <button class="btn danger sm" data-del-room="${r.id}">حذف</button>
+            ${sections.length ? `<div class="sec-chips">${chipsHtml}</div>` : ""}
+            <form class="add-sec-row" data-add-sec-form="${r.id}">
+              <input type="text" class="form-control" style="padding: 6px 10px; font-size: 0.84rem;" placeholder="إضافة قسم (مثال: إضاءة، أثاث)" required />
+              <button type="submit" class="btn primary sm">+ قسم</button>
+            </form>
           `;
-          list.appendChild(row);
+          list.appendChild(card);
         });
       }
 
@@ -1604,7 +1762,7 @@
         e.preventDefault();
         const name = $("newRoomNameInput").value.trim();
         if (!name) return;
-        state.rooms.push({ id: generateId("r"), name });
+        state.rooms.push({ id: generateId("r"), name, sections: [] });
         $("newRoomNameInput").value = "";
         await pushRemote();
         renderRoomsManage();
@@ -1612,18 +1770,54 @@
         showToast("تمت إضافة الغرفة");
       });
 
-      $("roomsManageList").addEventListener("click", async (e) => {
-        const btn = e.target.closest("[data-del-room]");
-        if (!btn) return;
-        const rId = btn.dataset.delRoom;
-        if (!confirm("حذف الغرفة سيحذف جميع الأغراض بداخلها، هل تريد المتابعة؟")) return;
-        state.rooms = state.rooms.filter(r => r.id !== rId);
-        state.items = state.items.filter(i => i.roomId !== rId);
-        if (activeRoomId === rId) activeRoomId = "all";
+      $("roomsManageList").addEventListener("submit", async (e) => {
+        const form = e.target.closest("[data-add-sec-form]");
+        if (!form) return;
+        e.preventDefault();
+        const roomId = form.dataset.addSecForm;
+        const input = form.querySelector("input");
+        const secName = input.value.trim();
+        if (!secName) return;
+        const room = getRoomById(roomId);
+        if (!room) return;
+        if (!Array.isArray(room.sections)) room.sections = [];
+        room.sections.push({ id: generateId("s"), name: secName });
+        input.value = "";
         await pushRemote();
         renderRoomsManage();
         render();
-        showToast("تم حذف الغرفة");
+        showToast("تمت إضافة القسم");
+      });
+
+      $("roomsManageList").addEventListener("click", async (e) => {
+        const delRoomBtn = e.target.closest("[data-del-room]");
+        if (delRoomBtn) {
+          const rId = delRoomBtn.dataset.delRoom;
+          if (!confirm("حذف الغرفة سيحذف جميع الأغراض والأقسام بداخلها، هل تريد المتابعة؟")) return;
+          state.rooms = state.rooms.filter(r => r.id !== rId);
+          state.items = state.items.filter(i => i.roomId !== rId);
+          if (activeRoomId === rId) { activeRoomId = "all"; activeSectionId = "all"; }
+          await pushRemote();
+          renderRoomsManage();
+          render();
+          showToast("تم حذف الغرفة");
+          return;
+        }
+        const delSecBtn = e.target.closest("[data-del-sec]");
+        if (delSecBtn) {
+          const rId = delSecBtn.dataset.roomId;
+          const sId = delSecBtn.dataset.delSec;
+          const room = getRoomById(rId);
+          if (!room) return;
+          if (!confirm("حذف هذا القسم؟ (ستبقى الأغراض داخل الغرفة بدون قسم)")) return;
+          room.sections = (room.sections || []).filter(s => s.id !== sId);
+          state.items.forEach(i => { if (i.roomId === rId && i.sectionId === sId) i.sectionId = ""; });
+          if (activeSectionId === sId) activeSectionId = "all";
+          await pushRemote();
+          renderRoomsManage();
+          render();
+          showToast("تم حذف القسم");
+        }
       });
 
       // Export / Import JSON
@@ -1666,13 +1860,11 @@
 
       // Render UI
       function render() {
-        // Lock button & Edit toolbar
         const lockBtn = $("lockBtn");
         lockBtn.textContent = isUnlocked ? "🔓 وضع التعديل" : "🔒 وضع القراءة";
         lockBtn.classList.toggle("unlocked", isUnlocked);
         $("editToolbar").style.display = isUnlocked ? "flex" : "none";
 
-        // Pending banner (only in Edit Mode)
         const pendingBanner = $("pendingBanner");
         if (isUnlocked && state.pending.length > 0) {
           pendingBanner.classList.add("show");
@@ -1697,7 +1889,7 @@
           </div>
           <div class="mini-bar"><div class="mini-bar-fill" style="width:${allPct}%"></div></div>
         `;
-        allTab.addEventListener("click", () => { activeRoomId = "all"; render(); });
+        allTab.addEventListener("click", () => { activeRoomId = "all"; activeSectionId = "all"; render(); });
         tabsWrap.appendChild(allTab);
 
         state.rooms.forEach(r => {
@@ -1713,14 +1905,42 @@
             </div>
             <div class="mini-bar"><div class="mini-bar-fill" style="width:${rPct}%"></div></div>
           `;
-          tab.addEventListener("click", () => { activeRoomId = r.id; render(); });
+          tab.addEventListener("click", () => { activeRoomId = r.id; activeSectionId = "all"; render(); });
           tabsWrap.appendChild(tab);
         });
 
+        // Section Filter Pills for Active Room
+        const secWrap = $("sectionFilterWrap");
+        const activeRoom = activeRoomId !== "all" ? getRoomById(activeRoomId) : null;
+        const roomSections = activeRoom && Array.isArray(activeRoom.sections) ? activeRoom.sections : [];
+        if (activeRoom && roomSections.length > 0) {
+          secWrap.style.display = "flex";
+          secWrap.innerHTML = "";
+          const allSecBtn = document.createElement("button");
+          allSecBtn.className = "sec-pill" + (activeSectionId === "all" ? " active" : "");
+          allSecBtn.textContent = "كل الأقسام";
+          allSecBtn.addEventListener("click", () => { activeSectionId = "all"; render(); });
+          secWrap.appendChild(allSecBtn);
+
+          roomSections.forEach(s => {
+            const btn = document.createElement("button");
+            btn.className = "sec-pill" + (activeSectionId === s.id ? " active" : "");
+            btn.textContent = s.name;
+            btn.addEventListener("click", () => { activeSectionId = s.id; render(); });
+            secWrap.appendChild(btn);
+          });
+        } else {
+          secWrap.style.display = "none";
+          secWrap.innerHTML = "";
+        }
+
         // Filter items
-        const filtered = activeRoomId === "all"
+        let filtered = activeRoomId === "all"
           ? state.items
           : state.items.filter(i => i.roomId === activeRoomId);
+        if (activeRoom && activeSectionId !== "all") {
+          filtered = filtered.filter(i => i.sectionId === activeSectionId);
+        }
         const remaining = filtered.filter(i => !i.done);
         const done = filtered.filter(i => i.done);
 
@@ -1739,7 +1959,7 @@
         $("remainingCountPill").textContent = remaining.length;
         $("completedCountPill").textContent = done.length;
 
-        // Render Remaining
+        // Render Remaining (Grouped by Section if inside a room with sections & viewing all sections)
         const remList = $("remainingList");
         remList.innerHTML = "";
         if (state.rooms.length === 0) {
@@ -1747,7 +1967,7 @@
             <div class="empty-state">
               <div class="empty-icon">🏠</div>
               <h3>ابدأ بتجهيز قائمة نواقص المنزل</h3>
-              <p>${isUnlocked ? "أضف الغرفة الأولى لتبدأ في تسجيل الاحتياجات." : "يمكنك اقتراح غرفة جديدة أو انتظار إضافة الغرف."}</p>
+              <p>${isUnlocked ? "أضف الغرفة الأولى لتبدأ في تسجيل الأقسام والاحتياجات." : "يمكنك اقتراح غرفة جديدة أو انتظار إضافة الغرف."}</p>
             </div>
           `;
         } else if (remaining.length === 0) {
@@ -1758,6 +1978,31 @@
               <p>${isUnlocked ? "اضغط على «+ إضافة غرض» لإضافة احتياج جديد." : "يمكنك الضغط على «+ اقتراح إضافة» لاقتراح غرض."}</p>
             </div>
           `;
+        } else if (activeRoom && roomSections.length > 0 && activeSectionId === "all") {
+          // Group by section
+          roomSections.forEach(s => {
+            const secItems = remaining.filter(i => i.sectionId === s.id);
+            if (secItems.length === 0) return;
+            const grp = document.createElement("div");
+            grp.className = "subsection-group";
+            grp.innerHTML = `<div class="subsection-header"><span>${escapeHtml(s.name)}</span><span class="num">${secItems.length}</span></div>`;
+            const listDiv = document.createElement("div");
+            listDiv.className = "items-list";
+            secItems.forEach(item => listDiv.appendChild(createItemCard(item)));
+            grp.appendChild(listDiv);
+            remList.appendChild(grp);
+          });
+          const ungrouped = remaining.filter(i => !i.sectionId || !roomSections.some(s => s.id === i.sectionId));
+          if (ungrouped.length > 0) {
+            const grp = document.createElement("div");
+            grp.className = "subsection-group";
+            grp.innerHTML = `<div class="subsection-header" style="border-right-color: var(--primary); color: var(--primary);"><span>عام</span><span class="num">${ungrouped.length}</span></div>`;
+            const listDiv = document.createElement("div");
+            listDiv.className = "items-list";
+            ungrouped.forEach(item => listDiv.appendChild(createItemCard(item)));
+            grp.appendChild(listDiv);
+            remList.appendChild(grp);
+          }
         } else {
           remaining.forEach(item => remList.appendChild(createItemCard(item)));
         }
@@ -1783,9 +2028,9 @@
         const priceHtml = Number(item.price) > 0
           ? `<span class="meta-price num">${Number(item.price).toLocaleString("en-US")} ر.س</span>`
           : "";
-        const noteHtml = item.note
-          ? `<div class="item-note">${formatNote(item.note)}</div>`
-          : "";
+        const secName = getSectionName(item.roomId, item.sectionId);
+        const secHtml = secName ? `<span class="meta-tag sec">${escapeHtml(secName)}</span>` : "";
+        const noteHtml = item.note ? `<div class="item-note">${formatNote(item.note)}</div>` : "";
         const actionsHtml = isUnlocked
           ? `<div class="item-actions">
                <button class="btn sm" data-edit="${item.id}">تعديل</button>
@@ -1800,6 +2045,7 @@
               <div class="item-title">${escapeHtml(item.name)}</div>
               <div class="item-meta">
                 <span class="meta-tag">${escapeHtml(getRoomName(item.roomId))}</span>
+                ${secHtml}
                 ${priceHtml}
               </div>
               ${noteHtml}
@@ -1830,6 +2076,7 @@
             $("editItemId").value = item.id;
             $("itemModalTitle").textContent = "تعديل الغرض";
             populateRoomSelect($("itemRoomSelect"), item.roomId);
+            populateSectionSelect($("itemSectionSelect"), item.roomId, item.sectionId || "");
             $("itemNameInput").value = item.name;
             $("itemPriceInput").value = item.price || "";
             $("itemNoteInput").value = item.note || "";
