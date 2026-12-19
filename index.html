@@ -188,6 +188,10 @@
       font-size: 0.74rem;
       border-radius: 8px;
     }
+    .btn:disabled {
+      opacity: 0.65;
+      cursor: default;
+    }
 
     /* Pending Alert Bar (Edit Mode) */
     .pending-banner {
@@ -465,6 +469,10 @@
       background: #FAF9F6;
       opacity: 0.78;
     }
+    .item-card.pending-delete {
+      border-color: #F2B8B8;
+      background: #FFF9F9;
+    }
     .item-main {
       display: flex;
       align-items: flex-start;
@@ -527,6 +535,10 @@
     .meta-tag.sec {
       background: #FFF1E3;
       color: #9A4E0B;
+    }
+    .meta-tag.del-pending {
+      background: var(--danger-soft);
+      color: var(--danger);
     }
     .meta-price {
       color: var(--wood);
@@ -793,6 +805,10 @@
       padding: 12px;
       background: #FAF9F6;
     }
+    .pending-card.is-delete {
+      border-color: #F4C7C7;
+      background: #FFF7F7;
+    }
     .pending-card-top {
       display: flex;
       align-items: center;
@@ -813,11 +829,24 @@
       background: #E8F3EE;
       color: var(--primary);
     }
+    .pending-type.delete {
+      background: var(--danger-soft);
+      color: var(--danger);
+    }
     .pending-title {
       font-family: 'Cairo', sans-serif;
       font-weight: 700;
       font-size: 0.96rem;
       color: var(--text);
+    }
+    .pending-reason {
+      margin-top: 5px;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      background: rgba(255,255,255,0.75);
+      padding: 6px 9px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
     }
     .pending-link {
       display: inline-block;
@@ -904,9 +933,9 @@
     <div id="pendingBanner" class="pending-banner">
       <div class="pending-banner-info">
         <span class="pending-count" id="pendingBannerCount">0</span>
-        <span>اقتراحات جديدة بانتظار مراجعتك</span>
+        <span>إشعارات وطلبات جديدة بانتظار مراجعتك</span>
       </div>
-      <button class="btn accent sm" id="openPendingReviewBtn">مراجعة الاقتراحات</button>
+      <button class="btn accent sm" id="openPendingReviewBtn">مراجعة الإشعارات</button>
     </div>
 
     <!-- Bento Summary Grid -->
@@ -1056,16 +1085,38 @@
     </div>
   </div>
 
+  <!-- Request Delete Modal (Read Mode) -->
+  <div class="modal-backdrop" id="requestDeleteModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h2>طلب حذف غرض</h2>
+        <button class="close-btn" data-close="requestDeleteModal">×</button>
+      </div>
+      <p style="font-size: 0.86rem; color: var(--text-muted); margin-bottom: 12px;">
+        سيُرسل طلب حذف الغرض التالي كإشعار ليتم مراجعته واعتماد حذفه عند التعديل:
+      </p>
+      <div id="reqDeleteTargetInfo" style="padding: 12px; border-radius: 12px; background: var(--danger-soft); border: 1px solid #F4C7C7; margin-bottom: 12px; font-family: 'Cairo', sans-serif; font-weight: 700; color: var(--danger);"></div>
+      <form id="requestDeleteForm">
+        <input type="hidden" id="reqDeleteItemId" />
+        <div class="form-group">
+          <label for="reqDeleteReason">ملاحظة أو سبب الحذف (اختياري)</label>
+          <input type="text" id="reqDeleteReason" class="form-control" placeholder="مثال: موجود عندنا / ما نحتاجه" />
+        </div>
+        <button type="submit" class="btn danger" style="width: 100%;">إرسال طلب الحذف</button>
+      </form>
+    </div>
+  </div>
+
   <!-- Pending Review Modal (Edit Mode) -->
   <div class="modal-backdrop" id="pendingReviewModal">
     <div class="modal">
       <div class="modal-header">
-        <h2>مراجعة الاقتراحات</h2>
+        <h2>الإشعارات والطلبات</h2>
         <button class="close-btn" data-close="pendingReviewModal">×</button>
       </div>
       <div id="pendingReviewList" class="pending-list"></div>
       <div id="pendingBulkActions" style="display: flex; gap: 8px;">
-        <button class="btn primary sm" id="acceptAllPendingBtn" style="flex: 1;">قبول الكل ✓</button>
+        <button class="btn primary sm" id="acceptAllPendingBtn" style="flex: 1;">تنفيذ الكل ✓</button>
         <button class="btn danger sm" id="clearAllPendingBtn" style="flex: 1;">مسح الكل</button>
       </div>
     </div>
@@ -1320,6 +1371,10 @@
         return s ? s.name : "";
       }
 
+      function hasPendingDelete(itemId) {
+        return state.pending.some(p => p.type === "delete_item" && p.itemId === itemId);
+      }
+
       function openModal(id) { $(id).classList.add("open"); }
       function closeModal(id) { $(id).classList.remove("open"); }
 
@@ -1536,7 +1591,38 @@
         render();
       });
 
-      // Pending Review Logic
+      // Request Delete Form (Read Mode)
+      $("requestDeleteForm").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const itemId = $("reqDeleteItemId").value;
+        const reason = $("reqDeleteReason").value.trim();
+        const item = state.items.find(i => i.id === itemId);
+        if (!item) {
+          closeModal("requestDeleteModal");
+          return;
+        }
+        if (hasPendingDelete(itemId)) {
+          closeModal("requestDeleteModal");
+          showToast("تم إرسال طلب حذف لهذا الغرض مسبقاً");
+          return;
+        }
+        state.pending.push({
+          id: generateId("p"),
+          type: "delete_item",
+          itemId: item.id,
+          roomId: item.roomId,
+          sectionId: item.sectionId || "",
+          name: item.name,
+          reason,
+          createdAt: Date.now()
+        });
+        closeModal("requestDeleteModal");
+        await pushRemote();
+        showToast("تم إرسال طلب الحذف للمراجعة");
+        render();
+      });
+
+      // Pending Review Logic (Edit Mode)
       $("openPendingReviewBtn").addEventListener("click", () => {
         renderPendingReview();
         openModal("pendingReviewModal");
@@ -1546,29 +1632,50 @@
         const list = $("pendingReviewList");
         list.innerHTML = "";
         if (state.pending.length === 0) {
-          list.innerHTML = '<div class="empty-state" style="padding: 20px;"><h3>لا توجد اقتراحات معلّقة</h3></div>';
+          list.innerHTML = '<div class="empty-state" style="padding: 20px;"><h3>لا توجد إشعارات أو طلبات معلّقة</h3></div>';
           $("pendingBulkActions").style.display = "none";
           return;
         }
         $("pendingBulkActions").style.display = "flex";
         state.pending.forEach(p => {
           const card = document.createElement("div");
-          card.className = "pending-card";
           const isRoom = p.type === "room";
+          const isDelete = p.type === "delete_item";
+          card.className = "pending-card" + (isDelete ? " is-delete" : "");
+
           const secName = !isRoom ? getSectionName(p.roomId, p.sectionId) : "";
-          const badgeText = isRoom ? "غرفة جديدة" : (getRoomName(p.roomId) + (secName ? " • " + secName : ""));
+          let badgeText = "";
+          let badgeClass = "";
+          if (isRoom) {
+            badgeText = "إضافة غرفة جديدة";
+            badgeClass = "room";
+          } else if (isDelete) {
+            badgeText = "طلب حذف • " + getRoomName(p.roomId) + (secName ? " • " + secName : "");
+            badgeClass = "delete";
+          } else {
+            badgeText = "اقتراح إضافة • " + getRoomName(p.roomId) + (secName ? " • " + secName : "");
+            badgeClass = "";
+          }
+
           const linkHtml = p.link && /^https?:\/\//i.test(p.link)
             ? `<a class="pending-link" href="${escapeHtml(p.link)}" target="_blank" rel="noopener noreferrer">رابط الشيء ↗</a>`
             : "";
+          const reasonHtml = isDelete && p.reason
+            ? `<div class="pending-reason">السبب: ${escapeHtml(p.reason)}</div>`
+            : "";
+          const acceptLabel = isDelete ? "تأكيد الحذف ✓" : "قبول ✓";
+          const rejectLabel = isDelete ? "إبقاء الغرض ✕" : "رفض ✕";
+
           card.innerHTML = `
             <div class="pending-card-top">
-              <span class="pending-type ${isRoom ? "room" : ""}">${escapeHtml(badgeText)}</span>
+              <span class="pending-type ${badgeClass}">${escapeHtml(badgeText)}</span>
             </div>
             <div class="pending-title">${escapeHtml(p.name)}</div>
+            ${reasonHtml}
             ${linkHtml}
             <div class="pending-actions">
-              <button class="btn primary sm" data-accept="${p.id}" style="flex:1;">قبول ✓</button>
-              <button class="btn danger sm" data-reject="${p.id}" style="flex:1;">رفض ✕</button>
+              <button class="btn ${isDelete ? "danger" : "primary"} sm" data-accept="${p.id}" style="flex:1;">${acceptLabel}</button>
+              <button class="btn sm" data-reject="${p.id}" style="flex:1;">${rejectLabel}</button>
             </div>
           `;
           list.appendChild(card);
@@ -1579,8 +1686,12 @@
         const idx = state.pending.findIndex(p => p.id === id);
         if (idx === -1) return;
         const p = state.pending[idx];
+        let toastMsg = "تم القبول والإضافة للقائمة";
         if (p.type === "room") {
           state.rooms.push({ id: generateId("r"), name: p.name, sections: [] });
+        } else if (p.type === "delete_item") {
+          state.items = state.items.filter(i => i.id !== p.itemId);
+          toastMsg = "تم اعتماد الحذف وإزالة الغرض";
         } else {
           state.items.push({
             id: generateId("i"),
@@ -1596,15 +1707,16 @@
         await pushRemote();
         renderPendingReview();
         render();
-        showToast("تم القبول والإضافة للقائمة");
+        showToast(toastMsg);
       }
 
       async function rejectPendingItem(id) {
-        state.pending = state.pending.filter(p => p.id !== id);
+        const p = state.pending.find(x => x.id === id);
+        state.pending = state.pending.filter(x => x.id !== id);
         await pushRemote();
         renderPendingReview();
         render();
-        showToast("تم رفض الاقتراح وحذفه");
+        showToast(p && p.type === "delete_item" ? "تم رفض طلب الحذف وإبقاء الغرض" : "تم رفض الاقتراح وحذفه");
       }
 
       $("pendingReviewList").addEventListener("click", (e) => {
@@ -1618,6 +1730,8 @@
         state.pending.forEach(p => {
           if (p.type === "room") {
             state.rooms.push({ id: generateId("r"), name: p.name, sections: [] });
+          } else if (p.type === "delete_item") {
+            state.items = state.items.filter(i => i.id !== p.itemId);
           } else {
             state.items.push({
               id: generateId("i"),
@@ -1634,16 +1748,16 @@
         await pushRemote();
         closeModal("pendingReviewModal");
         render();
-        showToast("تم قبول جميع الاقتراحات");
+        showToast("تم تنفيذ جميع الطلبات والإشعارات");
       });
 
       $("clearAllPendingBtn").addEventListener("click", async () => {
-        if (!confirm("هل أنت متأكد من مسح جميع الاقتراحات؟")) return;
+        if (!confirm("هل أنت متأكد من مسح جميع الإشعارات والطلبات؟")) return;
         state.pending = [];
         await pushRemote();
         closeModal("pendingReviewModal");
         render();
-        showToast("تم مسح جميع الاقتراحات");
+        showToast("تم مسح جميع الإشعارات");
       });
 
       // Add / Edit Item
@@ -1796,6 +1910,7 @@
           if (!confirm("حذف الغرفة سيحذف جميع الأغراض والأقسام بداخلها، هل تريد المتابعة؟")) return;
           state.rooms = state.rooms.filter(r => r.id !== rId);
           state.items = state.items.filter(i => i.roomId !== rId);
+          state.pending = state.pending.filter(p => p.roomId !== rId);
           if (activeRoomId === rId) { activeRoomId = "all"; activeSectionId = "all"; }
           await pushRemote();
           renderRoomsManage();
@@ -2024,19 +2139,23 @@
 
       function createItemCard(item) {
         const card = document.createElement("div");
-        card.className = "item-card" + (item.done ? " completed" : "");
+        const deleteRequested = hasPendingDelete(item.id);
+        card.className = "item-card" + (item.done ? " completed" : "") + (deleteRequested ? " pending-delete" : "");
         const priceHtml = Number(item.price) > 0
           ? `<span class="meta-price num">${Number(item.price).toLocaleString("en-US")} ر.س</span>`
           : "";
         const secName = getSectionName(item.roomId, item.sectionId);
         const secHtml = secName ? `<span class="meta-tag sec">${escapeHtml(secName)}</span>` : "";
+        const delPendingBadge = deleteRequested ? `<span class="meta-tag del-pending">طلب حذف قيد المراجعة</span>` : "";
         const noteHtml = item.note ? `<div class="item-note">${formatNote(item.note)}</div>` : "";
         const actionsHtml = isUnlocked
           ? `<div class="item-actions">
                <button class="btn sm" data-edit="${item.id}">تعديل</button>
                <button class="btn danger sm" data-del="${item.id}">حذف</button>
              </div>`
-          : "";
+          : `<div class="item-actions">
+               <button class="btn ${deleteRequested ? "" : "danger"} xs" data-req-del="${item.id}" ${deleteRequested ? "disabled" : ""}>${deleteRequested ? "تم طلب الحذف" : "طلب حذف"}</button>
+             </div>`;
 
         card.innerHTML = `
           <div class="item-main">
@@ -2047,6 +2166,7 @@
                 <span class="meta-tag">${escapeHtml(getRoomName(item.roomId))}</span>
                 ${secHtml}
                 ${priceHtml}
+                ${delPendingBadge}
               </div>
               ${noteHtml}
             </div>
@@ -2056,8 +2176,21 @@
         return card;
       }
 
-      // Item actions delegation
+      // Item actions delegation (both Read Mode delete request and Edit Mode actions)
       document.addEventListener("click", async (e) => {
+        const reqDelBtn = e.target.closest("[data-req-del]");
+        if (reqDelBtn && !isUnlocked) {
+          const item = state.items.find(i => i.id === reqDelBtn.dataset.reqDel);
+          if (item && !hasPendingDelete(item.id)) {
+            $("reqDeleteItemId").value = item.id;
+            const secName = getSectionName(item.roomId, item.sectionId);
+            $("reqDeleteTargetInfo").textContent = item.name + " (" + getRoomName(item.roomId) + (secName ? " • " + secName : "") + ")";
+            $("reqDeleteReason").value = "";
+            openModal("requestDeleteModal");
+          }
+          return;
+        }
+
         if (!isUnlocked) return;
         const toggleBtn = e.target.closest("[data-toggle]");
         if (toggleBtn) {
@@ -2087,7 +2220,9 @@
         const delBtn = e.target.closest("[data-del]");
         if (delBtn) {
           if (!confirm("هل تريد حذف هذا الغرض؟")) return;
-          state.items = state.items.filter(i => i.id !== delBtn.dataset.del);
+          const delId = delBtn.dataset.del;
+          state.items = state.items.filter(i => i.id !== delId);
+          state.pending = state.pending.filter(p => !(p.type === "delete_item" && p.itemId === delId));
           await pushRemote();
           render();
           showToast("تم حذف الغرض");
