@@ -432,19 +432,66 @@
     .subsection-group {
       margin-bottom: 16px;
     }
+/* Collapsible Section Accordion */
     .subsection-header {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 6px 12px;
+      padding: 10px 14px;
       margin-bottom: 8px;
       border-right: 4px solid var(--accent);
-      background: rgba(255,255,255,0.6);
-      border-radius: 8px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-right-width: 4px;
+      border-right-color: var(--accent);
+      border-radius: 12px;
       font-family: 'Cairo', sans-serif;
       font-weight: 700;
-      font-size: 0.88rem;
+      font-size: 0.9rem;
       color: var(--wood);
+      cursor: pointer;
+      width: 100%;
+      text-align: right;
+      box-shadow: var(--shadow-sm);
+      transition: 0.2s ease;
+    }
+    .subsection-header:hover {
+      background: #FAF9F6;
+    }
+    .subsection-header-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .subsection-chevron {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      transition: transform 0.25s ease;
+      display: inline-block;
+    }
+    .subsection-group.open .subsection-chevron {
+      transform: rotate(180deg);
+    }
+    .subsection-body {
+      display: none;
+      padding-top: 2px;
+    }
+    .subsection-group.open .subsection-body {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .subsection-done-divider {
+      margin-top: 8px;
+      padding: 5px 10px;
+      border-radius: 8px;
+      background: var(--surface-soft);
+      color: var(--text-muted);
+      font-size: 0.78rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
     }
 
     .items-list {
@@ -1215,6 +1262,7 @@
       let activeRoomId = "all";
       let activeSectionId = "all";
       let completedOpen = false;
+      const openSections = {};
 
       // PIN state
       let pinMode = "verify"; // verify | create | confirm | change_verify
@@ -2152,9 +2200,56 @@
         $("remainingCountPill").textContent = remaining.length;
         $("completedCountPill").textContent = done.length;
 
+        function buildSectionGroup(key, title, secRemaining, secDone, accentColor) {
+          const totalSec = secRemaining.length + secDone.length;
+          if (totalSec === 0) return null;
+          const isOpen = openSections[key] === true;
+          const grp = document.createElement("div");
+          grp.className = "subsection-group" + (isOpen ? " open" : "");
+
+          const headerBtn = document.createElement("button");
+          headerBtn.type = "button";
+          headerBtn.className = "subsection-header";
+          if (accentColor) {
+            headerBtn.style.borderRightColor = accentColor;
+            headerBtn.style.color = accentColor;
+          }
+          headerBtn.innerHTML = `
+            <div class="subsection-header-left">
+              <span class="subsection-chevron">▼</span>
+              <span>${escapeHtml(title)}</span>
+            </div>
+            <span class="num" style="font-size:0.8rem;">${secDone.length}/${totalSec}</span>
+          `;
+          headerBtn.addEventListener("click", () => {
+            openSections[key] = !openSections[key];
+            render();
+          });
+
+          const bodyDiv = document.createElement("div");
+          bodyDiv.className = "subsection-body";
+          secRemaining.forEach(item => bodyDiv.appendChild(createItemCard(item)));
+
+          if (secDone.length > 0) {
+            const divider = document.createElement("div");
+            divider.className = "subsection-done-divider";
+            divider.innerHTML = `<span>المكتمل في هذا القسم</span><span class="num">${secDone.length}</span>`;
+            bodyDiv.appendChild(divider);
+            secDone.forEach(item => bodyDiv.appendChild(createItemCard(item)));
+          }
+
+          grp.appendChild(headerBtn);
+          grp.appendChild(bodyDiv);
+          return grp;
+        }
+
         // Render Remaining (Grouped by Section if inside a room with sections & viewing all sections)
         const remList = $("remainingList");
         remList.innerHTML = "";
+        const compBtn = $("completedToggleBtn");
+        const compList = $("completedList");
+        compList.innerHTML = "";
+
         if (state.rooms.length === 0) {
           remList.innerHTML = `
             <div class="empty-state">
@@ -2163,55 +2258,61 @@
               <p>${isUnlocked ? "أضف الغرفة الأولى لتبدأ في تسجيل الأقسام والاحتياجات." : "يمكنك اقتراح غرفة جديدة أو انتظار إضافة الغرف."}</p>
             </div>
           `;
-        } else if (remaining.length === 0) {
-          remList.innerHTML = `
-            <div class="empty-state">
-              <div class="empty-icon">✨</div>
-              <h3>لا توجد أغراض متبقية هنا</h3>
-              <p>${isUnlocked ? "اضغط على «+ إضافة غرض» لإضافة احتياج جديد." : "يمكنك الضغط على «+ اقتراح إضافة» لاقتراح غرض."}</p>
-            </div>
-          `;
-        } else if (activeRoom && roomSections.length > 0 && activeSectionId === "all") {
-          // Group by section
-          roomSections.forEach(s => {
-            const secItems = remaining.filter(i => i.sectionId === s.id);
-            if (secItems.length === 0) return;
-            const grp = document.createElement("div");
-            grp.className = "subsection-group";
-            grp.innerHTML = `<div class="subsection-header"><span>${escapeHtml(s.name)}</span><span class="num">${secItems.length}</span></div>`;
-            const listDiv = document.createElement("div");
-            listDiv.className = "items-list";
-            secItems.forEach(item => listDiv.appendChild(createItemCard(item)));
-            grp.appendChild(listDiv);
-            remList.appendChild(grp);
-          });
-          const ungrouped = remaining.filter(i => !i.sectionId || !roomSections.some(s => s.id === i.sectionId));
-          if (ungrouped.length > 0) {
-            const grp = document.createElement("div");
-            grp.className = "subsection-group";
-            grp.innerHTML = `<div class="subsection-header" style="border-right-color: var(--primary); color: var(--primary);"><span>عام</span><span class="num">${ungrouped.length}</span></div>`;
-            const listDiv = document.createElement("div");
-            listDiv.className = "items-list";
-            ungrouped.forEach(item => listDiv.appendChild(createItemCard(item)));
-            grp.appendChild(listDiv);
-            remList.appendChild(grp);
-          }
-        } else {
-          remaining.forEach(item => remList.appendChild(createItemCard(item)));
-        }
-
-        // Render Completed
-        const compBtn = $("completedToggleBtn");
-        const compList = $("completedList");
-        compList.innerHTML = "";
-        if (done.length > 0) {
-          compBtn.style.display = "flex";
-          compBtn.classList.toggle("open", completedOpen);
-          compList.classList.toggle("open", completedOpen);
-          done.forEach(item => compList.appendChild(createItemCard(item)));
-        } else {
           compBtn.style.display = "none";
           compList.classList.remove("open");
+        } else if (activeRoom && roomSections.length > 0 && activeSectionId === "all") {
+          let renderedAnyGroup = false;
+          roomSections.forEach(s => {
+            const secKey = activeRoom.id + "::" + s.id;
+            const secRem = remaining.filter(i => i.sectionId === s.id);
+            const secDone = done.filter(i => i.sectionId === s.id);
+            const grp = buildSectionGroup(secKey, s.name, secRem, secDone, null);
+            if (grp) {
+              remList.appendChild(grp);
+              renderedAnyGroup = true;
+            }
+          });
+          const ungroupedRem = remaining.filter(i => !i.sectionId || !roomSections.some(s => s.id === i.sectionId));
+          const ungroupedDone = done.filter(i => !i.sectionId || !roomSections.some(s => s.id === i.sectionId));
+          const ungroupedGrp = buildSectionGroup(activeRoom.id + "::__general__", "عام", ungroupedRem, ungroupedDone, "var(--primary)");
+          if (ungroupedGrp) {
+            remList.appendChild(ungroupedGrp);
+            renderedAnyGroup = true;
+          }
+          if (!renderedAnyGroup) {
+            remList.innerHTML = `
+              <div class="empty-state">
+                <div class="empty-icon">✨</div>
+                <h3>لا توجد أغراض في هذه الغرفة بعد</h3>
+                <p>${isUnlocked ? "اضغط على «+ إضافة غرض» لإضافة احتياج جديد." : "يمكنك الضغط على «+ اقتراح إضافة» لاقتراح غرض."}</p>
+              </div>
+            `;
+          }
+          // Completed items are already inside their respective section lists
+          compBtn.style.display = "none";
+          compList.classList.remove("open");
+        } else {
+          if (remaining.length === 0) {
+            remList.innerHTML = `
+              <div class="empty-state">
+                <div class="empty-icon">✨</div>
+                <h3>لا توجد أغراض متبقية هنا</h3>
+                <p>${isUnlocked ? "اضغط على «+ إضافة غرض» لإضافة احتياج جديد." : "يمكنك الضغط على «+ اقتراح إضافة» لاقتراح غرض."}</p>
+              </div>
+            `;
+          } else {
+            remaining.forEach(item => remList.appendChild(createItemCard(item)));
+          }
+
+          if (done.length > 0) {
+            compBtn.style.display = "flex";
+            compBtn.classList.toggle("open", completedOpen);
+            compList.classList.toggle("open", completedOpen);
+            done.forEach(item => compList.appendChild(createItemCard(item)));
+          } else {
+            compBtn.style.display = "none";
+            compList.classList.remove("open");
+          }
         }
       }
 
