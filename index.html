@@ -604,6 +604,40 @@
       text-decoration: none;
     }
     .item-note a:hover { text-decoration: underline; }
+.item-note-box {
+      margin-top: 8px;
+      display: flex;
+      gap: 6px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    .item-note-input {
+      flex: 1;
+      min-width: 180px;
+      padding: 6px 10px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #FAF9F6;
+      font-family: 'Tajawal', sans-serif;
+      font-size: 0.82rem;
+      color: var(--text);
+      outline: none;
+      transition: 0.15s ease;
+    }
+    .item-note-input:focus {
+      border-color: var(--primary);
+      background: #fff;
+    }
+    .item-note-saved {
+      font-size: 0.72rem;
+      color: var(--sage);
+      font-weight: 700;
+      opacity: 0;
+      transition: opacity 0.2s ease;
+    }
+    .item-note-saved.show {
+      opacity: 1;
+    }
 
     .item-actions {
       display: flex;
@@ -2326,7 +2360,16 @@
         const secName = getSectionName(item.roomId, item.sectionId);
         const secHtml = secName ? `<span class="meta-tag sec">${escapeHtml(secName)}</span>` : "";
         const delPendingBadge = deleteRequested ? `<span class="meta-tag del-pending">طلب حذف قيد المراجعة</span>` : "";
-        const noteHtml = item.note ? `<div class="item-note">${formatNote(item.note)}</div>` : "";
+        const noteLinkHtml = item.note && /^https?:\/\//i.test(String(item.note).trim())
+          ? `<div class="item-note">${formatNote(item.note)}</div>`
+          : "";
+        const noteBoxHtml = isUnlocked
+          ? `<div class="item-note-box">
+               <input type="text" class="item-note-input" data-note-input="${item.id}" value="${escapeHtml(item.note || "")}" placeholder="اكتب ملاحظة لهذا الغرض..." />
+               <button type="button" class="btn xs" data-save-note="${item.id}">حفظ الملاحظة</button>
+               <span class="item-note-saved" id="noteSaved_${item.id}">تم الحفظ ✓</span>
+             </div>`
+          : (item.note ? `<div class="item-note">${formatNote(item.note)}</div>` : "");
         const actionsHtml = isUnlocked
           ? `<div class="item-actions">
                <button class="btn sm" data-move="${item.id}">نقل</button>
@@ -2348,7 +2391,8 @@
                 ${priceHtml}
                 ${delPendingBadge}
               </div>
-              ${noteHtml}
+              ${noteLinkHtml}
+              ${noteBoxHtml}
             </div>
           </div>
           ${actionsHtml}
@@ -2418,6 +2462,39 @@
           await pushRemote();
           render();
           showToast("تم حذف الغرض");
+        }
+      });
+
+async function saveInlineNote(itemId, showFeedback) {
+        if (!isUnlocked) return;
+        const input = document.querySelector(`[data-note-input="${itemId}"]`);
+        if (!input) return;
+        const item = state.items.find(i => i.id === itemId);
+        if (!item) return;
+        const newNote = input.value.trim();
+        if (item.note === newNote && !showFeedback) return;
+        item.note = newNote;
+        await pushRemote();
+        const badge = document.getElementById("noteSaved_" + itemId);
+        if (badge) {
+          badge.classList.add("show");
+          setTimeout(() => badge.classList.remove("show"), 1800);
+        }
+        if (showFeedback) showToast("تم حفظ الملاحظة");
+      }
+
+      document.addEventListener("click", async (e) => {
+        const saveNoteBtn = e.target.closest("[data-save-note]");
+        if (saveNoteBtn && isUnlocked) {
+          await saveInlineNote(saveNoteBtn.dataset.saveNote, true);
+        }
+      });
+
+      document.addEventListener("keydown", async (e) => {
+        const noteInput = e.target.closest("[data-note-input]");
+        if (noteInput && isUnlocked && e.key === "Enter") {
+          e.preventDefault();
+          await saveInlineNote(noteInput.dataset.noteInput, true);
         }
       });
 
